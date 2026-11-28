@@ -3,7 +3,6 @@ enabled = [
   "8bury/lid-guard",
   "ahmedhossamdev/sticky-notes",
   "dotnetrob/cat",
-  "fel/ocr",
   "h465855hgg/lyrics",
   "kenn/keybind-cheatsheet",
   "thepunkoff/pomodoro",
@@ -26,10 +25,6 @@ default_color = "yellow"
 file_format = "md"
 save_path = "~/Documents/sticky-notes"
 use_wallpaper_colors = true
-
-[plugin_settings."fel/ocr"]
-languages = "eng"
-psm = "6"
 
 [plugin_settings."h465855hgg/lyrics"]
 lyrics_offset_ms = 1500

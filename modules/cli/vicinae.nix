@@ -33,6 +33,49 @@
       exec python3 ${./keybinds.py} --docs ${../../docs/keybinds} "$@"
     '';
   };
+  ocrRegion = pkgs.writeShellApplication {
+    name = "ocr-region";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.gnused
+      pkgs.grim
+      pkgs.libnotify
+      pkgs.slurp
+      pkgs.tesseract
+      pkgs.wl-clipboard
+    ];
+    text = ''
+      # Optional delay (e.g. when launched from Vicinae) so the launcher closes
+      # before slurp grabs the screen.
+      if [ -n "''${1:-}" ]; then
+        sleep "$1"
+      fi
+
+      geom="$(slurp)" || exit 0
+      img="$(mktemp "''${XDG_RUNTIME_DIR:-/tmp}/ocr-region-XXXXXX.png")"
+      trap 'rm -f "$img"' EXIT
+
+      if ! grim -g "$geom" "$img"; then
+        notify-send -u critical "OCR" "Screenshot capture failed"
+        exit 1
+      fi
+
+      if ! raw="$(tesseract "$img" stdout -l eng --psm 6 2>/dev/null)"; then
+        notify-send -u critical "OCR" "Text recognition failed"
+        exit 1
+      fi
+
+      text="$(printf '%s' "$raw" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+      if [ -z "$(printf '%s' "$text" | tr -d '[:space:]')" ]; then
+        notify-send "OCR" "No text detected"
+        exit 0
+      fi
+
+      printf '%s' "$text" | wl-copy
+      preview="$(printf '%s' "$text" | tr '\n' ' ' | cut -c1-120)"
+      notify-send "OCR Copied" "$preview"
+    '';
+  };
   # Version 0 keeps the install directory (and deeplink) stable.
   presentationsExtension = inputs.vicinae.lib.${system}.mkVicinaeExtension {
     src = lib.cleanSourceWith {
@@ -57,7 +100,22 @@
     version = "0";
   };
 in {
-  home.packages = [keybinds pkgs.wtype];
+  home.packages = [keybinds ocrRegion pkgs.wtype];
+
+  home.file.".local/share/vicinae/scripts/ocr-region.sh" = {
+    executable = true;
+    text = ''
+      #!/usr/bin/env bash
+      # @vicinae.schemaVersion 1
+      # @vicinae.title OCR Region
+      # @vicinae.description Select a screen region and copy recognized text to clipboard
+      # @vicinae.mode silent
+      # @vicinae.packageName OCR
+      # @vicinae.keywords ["ocr", "tesseract", "screenshot", "text", "grab", "copy"]
+
+      exec ${lib.getExe ocrRegion} 0.2
+    '';
+  };
 
   programs.vicinae = {
     enable = true;

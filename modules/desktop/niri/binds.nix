@@ -74,7 +74,7 @@ in
 
     "Mod+F6" = app "Screenshot to Clipboard" [utils "screenshot"];
     "Mod+Shift+S" = app "Save Screenshot and Copy" [utils "screenshot_with_file"];
-    "Mod+Shift+O" = app "OCR Region" [noctalia "msg" "plugin" "fel/ocr:ocr" "all" "ocr-region"];
+    "Mod+Shift+O" = app "OCR Region" ["ocr-region"];
     "Alt+P" = app "Screenshot and Sync To Tab" [syncshot];
     "Alt+Shift+P" = app "Screenshot and Sync To Tab Inverted" [syncshot "true"];
 

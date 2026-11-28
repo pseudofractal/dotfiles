@@ -14,7 +14,7 @@ capsule_opacity = 0.75
 capsule_padding = 5
 widget_spacing = 5
 
-start = ["session", "group:taskgroup", "pomodoro", "notes", "ocr"]
+start = ["session", "group:taskgroup", "pomodoro", "notes"]
 center = ["lyrics", "clock", "control-center"]
 end = [
   "notifications",
@@ -76,9 +76,6 @@ show_glyph = false
 
 [widget.notes]
 type = "ahmedhossamdev/sticky-notes:bar"
-
-[widget.ocr]
-type = "fel/ocr:ocr"
 
 [widget.network]
 show_label = false

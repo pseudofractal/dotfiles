@@ -17,6 +17,3 @@ type = "power_profile"
 
 [[control_center.shortcuts]]
 type = "8bury/lid-guard:lid-guard-toggle"
-
-[[control_center.shortcuts]]
-type = "fel/ocr:grab"
