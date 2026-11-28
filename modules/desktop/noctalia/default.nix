@@ -21,7 +21,15 @@
     ./plugins/plugins.toml
   ];
 
-  allToml = lib.concatMapStringsSep "\n" readToml (coreFiles ++ pluginFiles);
+  localPluginsSource = ''
+    [[plugins.source]]
+    name = "local-overrides"
+    kind = "path"
+    location = "${./plugins/local}"
+    enabled = true
+  '';
+
+  allToml = lib.concatMapStringsSep "\n" readToml (coreFiles ++ pluginFiles) + "\n" + localPluginsSource;
 in {
   imports = [
     # keep-sorted start

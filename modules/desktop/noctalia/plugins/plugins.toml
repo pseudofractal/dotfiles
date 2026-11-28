@@ -33,6 +33,7 @@ psm = "6"
 
 [plugin_settings."h465855hgg/lyrics"]
 lyrics_offset_ms = 1500
+lyrics_sources = ["lrclib", "netease", "qqmusic"]
 # NectarLink exposes a stale local media session and otherwise wins the
 # plugin's "playing" tie-break over the real player.
 player_blocklist = ["nectarlink"]

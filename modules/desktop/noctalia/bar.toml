@@ -9,7 +9,7 @@ background_opacity = 0
 
 capsule = true
 capsule_thickness = 0.75
-capsule_border = "outline"
+capsule_border = "outline_variant"
 capsule_opacity = 0.75
 capsule_padding = 5
 widget_spacing = 5
@@ -27,9 +27,9 @@ end = [
 ]
 
 [[bar.main.capsule_group]]
-border = "outline"
+border = "outline_variant"
 enabled = true
-fill = "surface_variant"
+fill = "surface_container"
 id = "taskgroup"
 members = ["taskbar"]
 opacity = 0.75
@@ -59,8 +59,17 @@ scale = 1.75
 
 [widget.lyrics]
 type = "h465855hgg/lyrics:lyrics"
+animation = "none"
+char_width = 12
+display_mode = "toggle"
+gradient = false
 hide_when_no_lyrics = true
 hide_when_paused = true
+karaoke_enabled = false
+max_chars = 26
+padding_left = 0
+padding_right = 0
+scroll_mode = "static"
 show_artist = false
 show_cover = true
 show_glyph = false
@@ -84,6 +93,7 @@ focused_color = "tertiary"
 group_by_workspace = true
 hide_empty_workspaces = true
 inactive_opacity = 0.75
+label_source = "id"
 occupied_color = "primary"
 show_workspace_label = true
 urgent_color = "error"
