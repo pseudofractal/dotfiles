@@ -112,6 +112,23 @@
         "type": "github"
       }
     },
+    "fcitx5-table-other": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795878452,
+        "narHash": "sha256-cO9osnEdjoeSc/HyfuUyT9AWVw3v4P/CCrZDjt5lVOY=",
+        "owner": "pseudofractal",
+        "repo": "fcitx5-table-other",
+        "rev": "3ba2220dfa7e25bc2e621b36f00f59f7a035faa0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pseudofractal",
+        "ref": "add-typst-table",
+        "repo": "fcitx5-table-other",
+        "type": "github"
+      }
+    },
     "firefox-addons": {
       "inputs": {
         "nixpkgs": [
@@ -958,6 +975,7 @@
         "artcraft": "artcraft",
         "catppuccin": "catppuccin",
         "concord": "concord",
+        "fcitx5-table-other": "fcitx5-table-other",
         "firefox-addons": "firefox-addons",
         "home-manager": "home-manager",
         "kensaku": "kensaku",

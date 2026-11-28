@@ -3,9 +3,8 @@
   pkgs,
   ...
 }: let
-  typstMath = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.fcitx5-typst.override {
-    displayName = "Math";
-    label = "Math";
+  tableOther = pkgs.fcitx5-table-other.overrideAttrs {
+    src = inputs.fcitx5-table-other;
   };
   chineseAddons = pkgs.qt6Packages.fcitx5-chinese-addons.overrideAttrs (old: {
     patches = (old.patches or []) ++ [./fcitx5-table-selection.patch];
@@ -48,7 +47,7 @@ in {
         chineseAddons
         m17n
         mozc
-        typstMath
+        tableOther
       ];
       waylandFrontend = true;
       systemd.enable = true;
@@ -146,5 +145,54 @@ in {
     LangCode=ja
     Addon=mozc
     Configurable=True
+  '';
+
+  home.file.".local/share/fcitx5/inputmethod/typst.conf".text = ''
+    [InputMethod]
+    Name=Math
+    Label=Math
+    Icon=fcitx_latex
+    LangCode=*
+    Addon=table
+    Configurable=True
+
+    [Table]
+    File=table/typst.main.dict
+    PageSize=8
+    CandidateLayoutHint=Vertical
+    Hint=True
+    HintSeparator=
+    OrderPolicy=No
+    AutoSelect=False
+    AutoSelectLength=0
+    NoMatchAutoSelectLength=0
+    Learning=False
+    ExactMatch=False
+    UseAlternativePageKey=True
+    FirstCandidateAsPreedit=False
+    PreeditCursorPositionAtBeginning=False
+    CommitInvalidSegment=True
+    Selection=
+
+    [Table/PrevPage]
+    0=Page_Up
+    1=Left
+
+    [Table/NextPage]
+    0=Page_Down
+    1=Right
+
+    [Table/PrevCandidate]
+    0=Up
+    1=Control+p
+
+    [Table/NextCandidate]
+    0=Down
+    1=Control+n
+
+    [Table/DefaultCandidate]
+    0=space
+    1=Return
+    2=KP_Enter
   '';
 }

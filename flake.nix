@@ -121,6 +121,11 @@
       url = "github:peternaame-boop/ytm-player";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Fork with Typst symbol table until fcitx/fcitx5-table-other#7 is merged.
+    fcitx5-table-other = {
+      url = "github:pseudofractal/fcitx5-table-other/add-typst-table";
+      flake = false;
+    };
     vicinae-color-picker = {
       url = "github:psampir/vicinae-color-picker";
       flake = false;
@@ -203,7 +208,6 @@
     formatter.${system} = treefmtEval.config.build.wrapper;
 
     packages.${system} = {
-      fcitx5-typst = pkgs.callPackage ./tools/fcitx5-typst.nix {};
       nectarlink-nightly = pkgs.callPackage ./tools/nectarlink-nightly.nix {};
       system-manager = inputs.system-manager.packages.${system}.default;
     };
