@@ -266,14 +266,11 @@ local function toChars(text)
 end
 
 local function charUnits(char)
-  if char == " " or char == "\t" then return 0.35 end
   local byte = char:byte(1) or 0
   if byte < 0x80 then
-    if char:match("[%.,:;!'|ilI%-%(%)]") then return 0.38 end
-    if char:match("[MW@#%%&]") then return 0.85 end
-    return 0.58
+    return 0.60
   end
-  return 1
+  return 1.12
 end
 
 local function textUnits(text)
@@ -563,9 +560,30 @@ local function buildLineRow(line, opts)
   if #chars == 0 then chars = { " " } end
 
   local rowFontSize = resolveFontSize(opts.secondary, opts.fontScale)
+  local viewportWidth = math.ceil(marqueeViewportWidth())
   local fullLineWidth = 0
   for _, char in ipairs(chars) do
     fullLineWidth = fullLineWidth + charPixelWidth(char, rowFontSize)
+  end
+  -- In static mode, truncate cleanly with an ellipsis at a character boundary
+  -- instead of hard-clipping the last visible glyph in half.
+  if not opts.marquee and fullLineWidth > viewportWidth then
+    local ellipsisWidth = charPixelWidth("…", rowFontSize)
+    local budget = math.max(0, viewportWidth - ellipsisWidth)
+    local kept = {}
+    local used = 0
+    for _, char in ipairs(chars) do
+      local w = charPixelWidth(char, rowFontSize)
+      if used + w > budget and #kept > 0 then break end
+      kept[#kept + 1] = char
+      used = used + w
+    end
+    while #kept > 1 and kept[#kept] == " " do
+      kept[#kept] = nil
+    end
+    kept[#kept + 1] = "…"
+    chars = kept
+    fullLineWidth = used + ellipsisWidth
   end
   local marqueeOffset = 0
   if opts.marquee then
@@ -630,18 +648,14 @@ local function buildLineRow(line, opts)
     rowHeight = math.max(14, math.floor(rowFontSize * 1.25 + 0.5))
   end
 
-  local viewportWidth = math.ceil(marqueeViewportWidth())
-  local clipStatic = not opts.marquee and fullLineWidth > viewportWidth
-  local wrapped = opts.marquee or clipStatic
-
   local lineRow = ui.row({
-    key = wrapped and ((opts.key or "line") .. "-text") or (opts.key or "line"),
+    key = opts.marquee and ((opts.key or "line") .. "-text") or (opts.key or "line"),
     gap = 0,
     align = "center",
-    justify = wrapped and "start"
+    justify = opts.marquee and "start"
       or (textAlignment == "right" and "end" or textAlignment == "center" and "center" or "start"),
     minWidth = opts.marquee and math.ceil(fullLineWidth) or nil,
-    opacity = wrapped and 1 or (opts.opacity or 1),
+    opacity = opts.marquee and 1 or (opts.opacity or 1),
     height = rowHeight,
     width = opts.width,
     translateX = opts.marquee and (-marqueeOffset) or opts.tx,
@@ -652,7 +666,7 @@ local function buildLineRow(line, opts)
     rotation = opts.rotation,
   }, labels)
 
-  if not wrapped then
+  if not opts.marquee then
     return lineRow
   end
 
