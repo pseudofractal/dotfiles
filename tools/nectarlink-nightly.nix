@@ -82,6 +82,7 @@ pkgs.writeShellApplication {
       --pending               Only send to online devices without a marker; mark
                               successful devices. Exit 4 while any device is pending.
       --mark-queued           Mark successful manual queues.
+      --wait-online SECONDS   Wait up to SECONDS for pending devices to come online.
       --dry-run               Show what would be queued; do not download or write state.
 
     Common options:
@@ -969,8 +970,26 @@ pkgs.writeShellApplication {
       return 0
     }
 
+    wait_for_pending_online() {
+      local tag=$1 pending=$2 wait_seconds=$3 marker_dir=$queued_dir/$1
+      local elapsed=0 target_count online_pending
+      while ((elapsed < wait_seconds)); do
+        if [[ $pending == true ]]; then
+          target_count=$(pending_device_count "$devices_json" "$marker_dir")
+        else
+          target_count=$(count_android_devices <<<"$devices_json")
+        fi
+        ((target_count > 0)) || return 0
+        online_pending=$(select_send_targets "$tag" "$pending" <<<"$devices_json" | wc -l)
+        ((online_pending < target_count)) || return 0
+        sleep "$api_poll_interval"
+        elapsed=$((elapsed + api_poll_interval))
+        load_devices_json || true
+      done
+    }
+
     send_apk() {
-      local tag=$1 pending=$2 mark_queued=$3
+      local tag=$1 pending=$2 mark_queued=$3 wait_online=''${4:-0}
       local marker_dir devices_json=""
 
       lock_state
@@ -988,14 +1007,13 @@ pkgs.writeShellApplication {
       sums="$apk_dir/SHA256SUMS.txt"
 
       local api_port api_token
-      if ! read_api_credentials; then
-        warn "''${api_error:-NectarLink local API credentials not found}; will retry"
-        return 4
-      fi
-
       if ! wait_for_devices; then
         warn "''${api_error:-NectarLink local API is not available}; will retry"
         return 4
+      fi
+
+      if ((wait_online > 0)); then
+        wait_for_pending_online "$tag" "$pending" "$wait_online"
       fi
 
       local total_android online_android
@@ -1065,6 +1083,7 @@ pkgs.writeShellApplication {
       local pending=false
       local mark_queued=false
       local dry_run=false
+      local wait_online=0
       remaining_args=()
       parse_common "$@"
       set -- "''${remaining_args[@]}"
@@ -1084,6 +1103,12 @@ pkgs.writeShellApplication {
           mark_queued=true
           shift
           ;;
+        --wait-online)
+          (($# >= 2)) || die_usage "--wait-online needs a number of seconds"
+          [[ $2 =~ ^[0-9]+$ ]] || die_usage "--wait-online expects a non-negative integer, got $2"
+          wait_online=$((10#$2))
+          shift 2
+          ;;
         --dry-run)
           dry_run=true
           shift
@@ -1098,7 +1123,7 @@ pkgs.writeShellApplication {
         send_dry_run "$tag" "$pending"
         return
       fi
-      send_apk "$tag" "$pending" "$mark_queued"
+      send_apk "$tag" "$pending" "$mark_queued" "$wait_online"
     }
 
     status() {

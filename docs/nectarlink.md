@@ -52,20 +52,23 @@ Every normal Home Manager `rebuild` attempts to update NectarLink before the swi
    rollback finishes the remaining files. A transaction from a moved checkout
    is adopted only when both flake files match; an incomplete transaction is
    discarded.
-1. After a successful switch, `home.activation.updateNectarlinkApk` queues the
-   APK for each online Android device that has not been queued for that tag yet.
-   The marker is per device, so an offline device retries on a later rebuild
+1. After a successful switch, `rebuild` restarts `nectarlink.service` if
+   updated, waits briefly for paired devices to reconnect, and queues the APK
+   for each online Android device that has not been queued for that tag yet.
+   Queueing after the restart avoids interrupting an in-flight transfer. The
+   marker is per device, so an offline device retries on a later rebuild
    without resending to the other one.
 
 ```bash
-rebuild                 # update NectarLink nightly, switch, queue APK
+rebuild                 # update NectarLink nightly, switch, restart, queue APK
 ```
 
 The update/queue logic lives in the flake app
 `nix run .#nectarlink-nightly` (defined in `tools/nectarlink-nightly.nix`).
-`rebuild` calls `recover`, `update`, `has-pending`, `mark-switched`, and
-`commit`/`rollback`; the activation hook calls `send --pending`. The app is
-useful on its own:
+`rebuild` calls `recover`, `update`, `has-pending`, `mark-switched`,
+`commit`/`rollback`, and (after restarting the service) `send --pending`;
+direct `home-manager switch` runs `send --pending` via the activation hook.
+The app is useful on its own:
 
 ```bash
 nix run .#nectarlink-nightly -- latest        # newest nightly with assets

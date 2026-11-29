@@ -238,6 +238,7 @@ function __nectarlink_restart
         set updated 1
     end
     if test $updated -eq 0
+        echo 0
         return 0
     end
 
@@ -245,6 +246,7 @@ function __nectarlink_restart
 
     if not command -q systemctl
         __rebuild_warn "warning: systemctl is unavailable; NectarLink restart is pending"
+        echo 0
         return 0
     end
 
@@ -254,14 +256,60 @@ function __nectarlink_restart
     end
     if test -z "$runtime_dir"
         __rebuild_warn "warning: XDG_RUNTIME_DIR is unavailable; NectarLink restart is pending"
+        echo 0
         return 0
     end
     if env XDG_RUNTIME_DIR="$runtime_dir" systemctl --user try-restart nectarlink.service >/dev/null 2>&1
         command rm -f "$marker"
         or __rebuild_warn "warning: restarted NectarLink but could not clear the pending marker"
+        echo 1
     else
         __rebuild_warn "warning: could not restart nectarlink.service; will retry on the next rebuild"
+        echo 0
     end
+end
+
+function __nectarlink_queue_apk
+    set -l app $argv[1]
+    set -l dotfiles_dir $argv[2]
+    set -l restarted $argv[3]
+
+    set -l service_state unknown
+    if command -q systemctl
+        set -l runtime_dir $XDG_RUNTIME_DIR
+        if test -z "$runtime_dir"; and command -q id
+            set runtime_dir /run/user/(id -u)
+        end
+        if test -n "$runtime_dir"
+            set service_state (env XDG_RUNTIME_DIR="$runtime_dir" systemctl --user show nectarlink.service --property=ActiveState --value 2>/dev/null)
+            if test -z "$service_state"
+                set service_state unknown
+            end
+        end
+    end
+
+    if test "$service_state" != active
+        if test "$service_state" = unknown
+            __rebuild_warn "warning: can't query the NectarLink service; trying the APK queue anyway"
+        else
+            echo "info: NectarLink service is $service_state; skipping the APK queue"
+            return 0
+        end
+    end
+
+    set -l send_args send --repo "$dotfiles_dir" --pending
+    if test "$restarted" = 1
+        set -a send_args --wait-online 10
+    end
+
+    __nectarlink_nightly "$app" $send_args
+    set -l send_status $status
+    if test $send_status -eq 4
+        echo "info: NectarLink APK queue is deferred; will retry on the next rebuild"
+    else if test $send_status -ne 0
+        __rebuild_warn "warning: failed to queue the NectarLink APK; will retry on the next rebuild"
+    end
+    return 0
 end
 
 function __rebuild_rearm_user_timers
@@ -457,8 +505,19 @@ function __rebuild_home
         end
     end
 
-    __rebuild_run_logged "$switch_log" $switch_cmd
-    set -l rebuild_status $status
+    set -l rebuild_status 0
+    if test -n "$nectarlink_app"
+        begin
+            # Queue the APK only after __nectarlink_restart so try-restart does
+            # not interrupt an in-flight transfer.
+            set -lx NECTARLINK_DEFER_APK_QUEUE 1
+            __rebuild_run_logged "$switch_log" $switch_cmd
+            set rebuild_status $status
+        end
+    else
+        __rebuild_run_logged "$switch_log" $switch_cmd
+        set rebuild_status $status
+    end
 
     set -l ask_declined 0
     if test $rebuild_status -eq 0; and test $ask -eq 1; and test -n "$generation_before"
@@ -469,9 +528,11 @@ function __rebuild_home
     end
 
     if test -n "$nectarlink_app"
-        if test $ask_declined -eq 1; and test $nightly_status -eq $update_applied
-            __nectarlink_rollback "$nectarlink_app" "$dotfiles_dir" "$generation_before"
-            __rebuild_warn "Switch was not applied; rolled back the pending NectarLink pin"
+        if test $ask_declined -eq 1
+            if test $nightly_status -eq $update_applied
+                __nectarlink_rollback "$nectarlink_app" "$dotfiles_dir" "$generation_before"
+                __rebuild_warn "Switch was not applied; rolled back the pending NectarLink pin"
+            end
         else
             if test $rebuild_status -eq 0
                 if not __nectarlink_commit "$nectarlink_app" "$dotfiles_dir" "$nightly_status"
@@ -481,7 +542,8 @@ function __rebuild_home
             if test $rebuild_status -ne 0
                 __nectarlink_rollback "$nectarlink_app" "$dotfiles_dir" "$generation_before"
             else
-                __nectarlink_restart "$nectarlink_before" "$force_restart"
+                set -l nectarlink_restarted (__nectarlink_restart "$nectarlink_before" "$force_restart")
+                __nectarlink_queue_apk "$nectarlink_app" "$dotfiles_dir" "$nectarlink_restarted"
             end
         end
     end

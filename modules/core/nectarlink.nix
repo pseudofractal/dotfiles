@@ -56,6 +56,10 @@ in {
       if [[ -v DRY_RUN ]]; then
         echo "info: dry run; skipping the NectarLink APK queue"
         nectarlink_queue=false
+      elif [[ -n "''${NECTARLINK_DEFER_APK_QUEUE:-}" ]]; then
+        # rebuild restarts nectarlink.service after switching, then queues the
+        # APK itself so the restart does not interrupt an in-flight transfer.
+        nectarlink_queue=false
       elif [ "$nectarlink_service_state" != active ]; then
         if [ "$nectarlink_service_state" = unknown ]; then
           echo "warning: can't query the NectarLink service; trying the APK queue anyway"
