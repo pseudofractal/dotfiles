@@ -20,8 +20,10 @@ template --list
 ```
 
 Project templates run their `setup.fish` after copying unless `--no-setup` is
-given. The current setups run `direnv allow`, `uv sync` for Python, and
-`Pkg.instantiate()` for Julia.
+given. The current setups run `direnv allow`, then run `uv sync` or
+`Pkg.instantiate()` through `direnv exec` so the tools come from the Nix dev
+shell. If `direnv` is unavailable, setup prints the commands to run instead of
+falling back to system tools.
 
 ## Placeholders
 

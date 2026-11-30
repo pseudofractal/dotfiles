@@ -15,6 +15,9 @@
         python312
         uv
       ];
+
+      UV_PYTHON = "${pkgs.python312}/bin/python";
+      UV_PYTHON_DOWNLOADS = "never";
     };
 
     formatter.${system} = pkgs.alejandra;
