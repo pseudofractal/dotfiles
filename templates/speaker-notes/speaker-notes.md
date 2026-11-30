@@ -2,7 +2,10 @@
 
 ## Slide 1
 
-Write the note for the first slide here.
+Welcome everyone. One sentence on what this talk is about.
+
+- Say who you are and why this matters.
+- Pause, then move to the outline.
 
 ## Slide 2
 

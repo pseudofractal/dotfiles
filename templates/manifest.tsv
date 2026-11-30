@@ -5,4 +5,4 @@ python-uv|project|python-uv|Python project managed by uv with a Nix dev shell
 julia|project|julia|Julia package with a Nix dev shell
 typst|file|typst/main.typ|Typst document
 speaker-notes|file|speaker-notes/speaker-notes.md|Speaker notes skeleton
-nix-module|file|nix-module/module.nix|NixOS/Home Manager module skeleton
+nix-module|file|nix-module/module.nix|Home Manager module with an example package option

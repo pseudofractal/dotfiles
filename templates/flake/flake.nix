@@ -10,7 +10,7 @@
   in {
     devShells = forAllSystems (pkgs: {
       default = pkgs.mkShell {
-        packages = [];
+        packages = with pkgs; [hello];
       };
     });
 
