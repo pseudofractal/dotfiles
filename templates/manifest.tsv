@@ -1,0 +1,5 @@
+# id|kind|source|description
+flake|project|flake|Nix flake with devShell, formatter, and direnv
+typst|file|typst/main.typ|Typst document
+speaker-notes|file|speaker-notes/speaker-notes.md|Speaker notes skeleton
+nix-module|file|nix-module/module.nix|NixOS/Home Manager module skeleton

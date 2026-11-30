@@ -7,7 +7,10 @@
   '';
 in {
   projectRootFile = ".git/config";
-  settings.excludes = ["secrets.yaml"];
+  settings.excludes = [
+    "secrets.yaml"
+    "templates/**"
+  ];
 
   programs = {
     alejandra.enable = true;
