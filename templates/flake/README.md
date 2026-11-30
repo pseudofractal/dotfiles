@@ -3,5 +3,5 @@
 ## Usage
 
 ```fish
-nix develop
+direnv allow   # or: nix develop
 ```

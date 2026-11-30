@@ -1,217 +1,230 @@
 function template --description "Create a file or project from a template"
-    argparse l/list h/help no-setup -- $argv
-    or return 2
-
-    set -l help_requested 0
-    set -l help_topic ""
-    if test (count $argv) -gt 0; and test "$argv[1]" = help
-        set -e argv[1]
-        if test (count $argv) -gt 0
-            set help_topic $argv[1]
-            set -e argv[1]
-        end
-        set help_requested 1
-    end
-    if set -q _flag_help; and test -z "$help_topic"; and test (count $argv) -gt 0
-        set help_topic $argv[1]
-        set -e argv[1]
+    argparse l/list h/help n/dry-run no-setup no-git no-cd -- $argv
+    or begin
+        echo "Run 'template help' for usage." >&2
+        return 2
     end
 
-    set -l data_home $XDG_DATA_HOME
-    test -n "$data_home"; or set data_home ~/.local/share
-    set -l root $data_home/templates
-    set -l manifest $root/manifest.tsv
+    set -l show_help 0
+    set -l show_list 0
+    set -q _flag_help; and set show_help 1
+    set -q _flag_list; and set show_list 1
+    if test "$argv[1]" = help
+        set -e argv[1]
+        set show_help 1
+    else if test "$argv[1]" = list
+        set -e argv[1]
+        set show_list 1
+    end
 
-    if not test -d $root; or not test -f $manifest
-        echo "template: templates not installed at $root" >&2
+    if test $show_help -eq 1
+        __template_help $argv[1]
+        return
+    end
+
+    set -l root (__template_root)
+    set -l entries (__template_entries 2>/dev/null)
+    if test (count $entries) -eq 0
+        echo "template: no templates found at $root" >&2
+        echo "Run 'rebuild' to install them from the dotfiles repo." >&2
         return 1
     end
 
-    set -l entries
-    for line in (string match -rv '^\s*(#|$)' <$manifest)
-        set -l fields (string split '|' -- $line)
-        if test (count $fields) -lt 4
-            continue
-        end
-        set -a entries (string join '|' $fields[1..4])
-    end
-
-    if set -q _flag_help; or test $help_requested -eq 1
-        if test -n "$help_topic"
-            set -l chosen
-            for entry in $entries
-                set -l fields (string split '|' -- $entry)
-                if test "$fields[1]" = "$help_topic"
-                    set chosen $fields
-                    break
-                end
-            end
-            if test -z "$chosen"
-                echo "template: unknown template '$help_topic'" >&2
-                return 1
-            end
-            echo "Template:    $chosen[1]"
-            echo "Kind:        $chosen[2]"
-            echo "Source:      $root/$chosen[3]"
-            echo "Description: $chosen[4]"
-            if test "$chosen[2]" = project; and test -f "$root/$chosen[3]/setup.fish"
-                echo "Setup:       runs $chosen[1]/setup.fish after copying"
-            end
-            return 0
-        end
-
-        echo "Usage: template [--no-setup] [--list] [help [template]] [template] [target]"
-        echo
-        echo "Create a file or project from a template."
-        echo
-        echo "Templates:"
+    if test $show_list -eq 1
         for entry in $entries
-            set -l fields (string split '|' -- $entry)
-            printf '  %-16s %s\n' $fields[1] $fields[4]
-        end
-        echo
-        echo "Placeholders: {{name}} {{slug}} {{module}} {{camel}} {{title}} {{author}} {{email}} {{year}} {{date}} {{uuid}}"
-        echo "Project templates run their setup.fish unless --no-setup is given."
-        return 0
-    end
-
-    if set -q _flag_list
-        for entry in $entries
-            set -l fields (string split '|' -- $entry)
-            printf '%-16s %s\n' $fields[1] $fields[4]
+            set -l fields (string split -m3 '|' -- $entry)
+            printf '%-14s %s\n' $fields[1] $fields[4]
         end
         return 0
     end
 
-    set -l template_id $argv[1]
-    if test -z "$template_id"
-        if not command -q fzf
-            echo "template: fzf not found; pass a template id" >&2
-            return 1
+    if test (count $argv) -gt 2
+        echo "template: unexpected argument '$argv[3]'" >&2
+        echo "Usage: template [options] [template] [target]" >&2
+        return 2
+    end
+
+    # Resolve the template: exact id, unique prefix, or ask.
+    set -l template_query $argv[1]
+    set -l entry (__template_resolve "$template_query")
+    if test -z "$entry"
+        if test -n "$template_query"
+            echo "template: no template matches '$template_query'" >&2
         end
-        set -l selected (printf '%s\n' $entries | fzf --prompt='Template> ' --delimiter='\|' --with-nth=1,4)
-        if test -z "$selected"
+        set -l picked (__template_pick "$template_query")
+        set -l pick_status $status
+        if test $pick_status -eq 130
             return 130
+        else if test $pick_status -ne 0
+            echo "Available templates:" >&2
+            printf '  %s\n' (string replace -r '\|.*' '' -- $entries) >&2
+            return 1
         end
-        set -l selected_fields (string split '|' -- $selected)
-        set template_id $selected_fields[1]
+        set entry (__template_resolve $picked)
     end
 
-    set -l chosen
-    for entry in $entries
-        set -l fields (string split '|' -- $entry)
-        if test "$fields[1]" = "$template_id"
-            set chosen $fields
-            break
-        end
-    end
-    if test -z "$chosen"
-        echo "template: unknown template '$template_id'" >&2
-        return 1
-    end
-
-    set -l kind $chosen[2]
-    set -l source $root/$chosen[3]
-    set -l description $chosen[4]
+    set -l fields (string split -m3 '|' -- $entry)
+    set -l template_id $fields[1]
+    set -l kind $fields[2]
+    set -l source $root/$fields[3]
+    set -l description $fields[4]
     if not test -e "$source"
-        echo "template: missing source $source" >&2
+        echo "template: $template_id is listed but $source is missing" >&2
+        echo "Run 'rebuild' to refresh the installed templates." >&2
         return 1
     end
+    if test "$kind" != project; and test "$kind" != file
+        echo "template: $template_id has unknown kind '$kind'" >&2
+        return 1
+    end
+    if test -n "$template_query"; and test "$template_query" != "$template_id"
+        echo "template: using '$template_id' for '$template_query'"
+    end
 
+    # Resolve the target, asking for it when it is missing.
     set -l target $argv[2]
-    if test "$kind" = project
-        if test -z "$target"
-            read -P "Directory name [$template_id]: " target
-            test -n "$target"; or set target $template_id
+    set -l default_target $template_id
+    test "$kind" = file; and set default_target (path basename $source)
+    if test -z "$target"
+        if not isatty stdin
+            echo "template: no target given and input is not a terminal" >&2
+            return 2
         end
-        if test -e "$target"
-            echo "template: $target already exists" >&2
-            return 1
-        end
-        mkdir -p $target
-        cp -a $source/. $target/
-        chmod -R u+w $target
-        rm -f $target/setup.fish
-    else if test "$kind" = file
-        set -l default_name (path basename $source)
-        if test -z "$target"
-            read -P "Filename [$default_name]: " target
-            test -n "$target"; or set target $default_name
-        end
-        if test -e "$target"
-            echo "template: $target already exists" >&2
-            return 1
-        end
-        cp $source $target
-        chmod u+w $target
-    else
-        echo "template: unknown kind '$kind'" >&2
-        return 1
+        read -P "Name [$default_target]: " target
+        test -n "$target"; or set target $default_target
     end
 
+    set -l display_target $target
+    set -l fill_empty_dir 0
+    if test -d "$target"; and test "$kind" = project; and test (count (command ls -A -- $target)) -eq 0
+        set fill_empty_dir 1
+    else if test -e "$target"
+        echo "template: $target already exists; nothing was changed" >&2
+        echo "Pick another name, or use an empty directory." >&2
+        return 1
+    end
+    set target (path resolve -- $target)
+    set -l parent (path dirname $target)
+
+    # Derive the placeholder values from the target name.
     set -l name (path basename $target)
     set -l stem $name
-    if test "$kind" = file
-        set stem (string replace -r '\.[^.]+$' '' -- $name)
-    end
-    set -l title (string replace -a '-' ' ' -- $stem)
-    set -l first (string upper -- (string sub -l 1 -- $title))
-    set title $first(string sub -s 2 -- $title)
-    set -l slug (string lower -- $stem)
-    set slug (string replace -ra '[^a-z0-9]+' '-' -- $slug)
-    set slug (string replace -ra '^-+|-+$' '' -- $slug)
-    set -l module (string lower -- $stem)
-    set module (string replace -ra '[^a-z0-9]+' '_' -- $module)
-    set module (string replace -ra '^_+|_+$' '' -- $module)
-    string match -qr '^[0-9]' -- $module; and set module "_$module"
-    set -l camel_parts (string split ' ' -- (string replace -ra '[^A-Za-z0-9]+' ' ' -- $stem))
-    set -l camel ""
-    for part in $camel_parts
-        set camel $camel(string upper -- (string sub -l 1 -- $part))(string sub -s 2 -- $part)
-    end
-    string match -qr '^[0-9]' -- $camel; and set camel "_$camel"
-    set -l author (git config --global user.name 2>/dev/null)
+    test "$kind" = file; and set stem (string replace -r '(.)\.[^.]+$' '$1' -- $name)
+    set -l derived (__template_names $stem)
+    set -l author (git config --get user.name 2>/dev/null)
     test -n "$author"; or set author (whoami)
-    set -l email (git config --global user.email 2>/dev/null)
-    set -l year (date +%Y)
-    set -l date (date +%F)
+    set -l email (git config --get user.email 2>/dev/null)
+    set -l today (date +%F)
     set -l uuid (cat /proc/sys/kernel/random/uuid 2>/dev/null)
 
-    # Rename paths that use placeholders, deepest entries first.
-    for path in (find $target -depth -name '*{{*}}*')
+    set -l keys name slug module camel title author email year date uuid
+    set -l values $stem $derived[1] $derived[2] $derived[3] $derived[4] $author $email (string sub -l 4 -- $today) $today $uuid
+
+    # Build everything in a staging directory so a failure leaves nothing behind.
+    set -l stage
+    if set -q _flag_dry_run
+        set stage (mktemp -d)
+    else
+        mkdir -p $parent; or return 1
+        set stage $parent/.template-$fish_pid
+        mkdir $stage; or return 1
+    end
+
+    if test "$kind" = project
+        cp -rP --preserve=mode $source/. $stage/
+        and chmod -R u+w $stage
+        and rm -f $stage/setup.fish
+    else
+        cp --preserve=mode $source $stage/$name
+        and chmod u+w $stage/$name
+    end
+    or begin
+        rm -rf $stage
+        echo "template: failed to copy $source" >&2
+        return 1
+    end
+
+    for path in (find $stage -depth -name '*{{*}}*')
         set -l base (path basename $path)
         set -l renamed $base
-        set renamed (string replace -a '{{name}}' $stem -- $renamed)
-        set renamed (string replace -a '{{slug}}' $slug -- $renamed)
-        set renamed (string replace -a '{{module}}' $module -- $renamed)
-        set renamed (string replace -a '{{camel}}' $camel -- $renamed)
-        set renamed (string replace -a '{{title}}' $title -- $renamed)
-        if test "$renamed" != "$base"
-            mv $path (path dirname $path)/$renamed
+        for i in (seq (count $keys))
+            set renamed (string replace -a -- "{{$keys[$i]}}" $values[$i] $renamed)
+        end
+        test "$renamed" = "$base"; or mv -- $path (path dirname $path)/$renamed
+    end
+
+    set -l sed_args
+    for i in (seq (count $keys))
+        set -l escaped (string replace -ra '([\\\\&|])' '\\\\$1' -- $values[$i])
+        set -a sed_args -e "s|{{$keys[$i]}}|$escaped|g"
+    end
+    set -l files (grep -rlIZ -F '{{' -- $stage | string split0)
+    if test (count $files) -gt 0
+        sed -i $sed_args -- $files
+        or begin
+            rm -rf $stage
+            echo "template: failed to fill in placeholders" >&2
+            return 1
         end
     end
 
-    for file in (find $target -type f)
-        sed -i \
-            -e "s|{{name}}|$stem|g" \
-            -e "s|{{slug}}|$slug|g" \
-            -e "s|{{module}}|$module|g" \
-            -e "s|{{camel}}|$camel|g" \
-            -e "s|{{title}}|$title|g" \
-            -e "s|{{author}}|$author|g" \
-            -e "s|{{email}}|$email|g" \
-            -e "s|{{year}}|$year|g" \
-            -e "s|{{date}}|$date|g" \
-            -e "s|{{uuid}}|$uuid|g" \
-            $file
+    set -l leftovers (grep -rIohE '\{\{[A-Za-z_]+\}\}' -- $stage | sort -u)
+    if test (count $leftovers) -gt 0
+        echo "template: unknown placeholders left as-is: $leftovers" >&2
     end
 
-    echo "Created $target from $template_id ($description)"
+    if set -q _flag_dry_run
+        echo "Would create $display_target from $template_id ($description):"
+        for created in (find $stage -mindepth 1 | sort | string replace "$stage/" '')
+            echo "  $created"
+        end
+        rm -rf $stage
+        return 0
+    end
 
-    if test "$kind" = project; and not set -q _flag_no_setup; and test -f "$source/setup.fish"
+    if test "$kind" = file
+        mv -- $stage/$name $target; and rmdir $stage
+    else if test $fill_empty_dir -eq 1
+        cp -a $stage/. $target/; and rm -rf $stage
+    else
+        mv -- $stage $target
+    end
+    or begin
+        rm -rf $stage
+        echo "template: failed to move the result into place" >&2
+        return 1
+    end
+
+    echo "Created $display_target from $template_id ($description)"
+    test "$kind" = project; or return 0
+
+    # Nix flakes only see tracked files, so make sure git knows about them.
+    if not set -q _flag_no_git; and command -q git
+        if git -C $target rev-parse --is-inside-work-tree >/dev/null 2>&1
+            git -C $target add --intent-to-add -- . >/dev/null 2>&1
+            and echo "Marked new files as intent-to-add in the enclosing git repository"
+        else
+            git -C $target init -q
+            and git -C $target add -A
+            and echo "Initialized a git repository (files staged, not committed)"
+        end
+    end
+
+    set -l setup_failed 0
+    if not set -q _flag_no_setup; and test -f $source/setup.fish
         echo "Running setup for $template_id..."
         if not fish -c 'cd $argv[1]; source $argv[2]' $target $source/setup.fish
-            echo "template: setup failed; review $target" >&2
+            set setup_failed 1
+            echo "template: setup failed; the project was still created" >&2
+            echo "Retry with: cd $display_target; source $source/setup.fish" >&2
         end
     end
+
+    if not set -q _flag_no_cd
+        cd $target
+    else if test "$display_target" != .
+        echo "Next: cd $display_target"
+    end
+
+    return $setup_failed
 end

@@ -3,23 +3,24 @@
 
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
-  outputs = {
-    self,
-    nixpkgs,
-  }: let
-    system = "x86_64-linux";
-    pkgs = import nixpkgs {inherit system;};
+  outputs = {nixpkgs, ...}: let
+    systems = ["x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin"];
+    forAllSystems = f:
+      nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
   in {
-    devShells.${system}.default = pkgs.mkShell {
-      packages = with pkgs; [
-        python312
-        uv
-      ];
+    devShells = forAllSystems (pkgs: {
+      default = pkgs.mkShell {
+        packages = with pkgs; [
+          python312
+          ruff
+          uv
+        ];
 
-      UV_PYTHON = "${pkgs.python312}/bin/python";
-      UV_PYTHON_DOWNLOADS = "never";
-    };
+        UV_PYTHON = "${pkgs.python312}/bin/python";
+        UV_PYTHON_DOWNLOADS = "never";
+      };
+    });
 
-    formatter.${system} = pkgs.alejandra;
+    formatter = forAllSystems (pkgs: pkgs.alejandra);
   };
 }

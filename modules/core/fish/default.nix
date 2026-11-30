@@ -44,6 +44,8 @@
     recursive = true;
   };
 
+  xdg.configFile."fish/completions/template.fish".source = ./completions/template.fish;
+
   xdg.configFile."fish/functions" = {
     source = ./functions;
     recursive = true;
