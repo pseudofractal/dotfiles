@@ -158,6 +158,8 @@ in {
         {open-on-output = "eDP-1";}
         {open-focused = true;}
       ])
+    # Windowed pdfpc renders the audience view at the window size, so a tiled
+    # presentation is rendered at half resolution. Fullscreen it on open.
     (rule
       [
         (match {
@@ -165,7 +167,10 @@ in {
           title = "pdfpc - presentation";
         })
       ]
-      [{open-focused = false;}])
+      [
+        {open-focused = false;}
+        {open-fullscreen = true;}
+      ])
     (onWorkspace ["sioyek" "nvim" "papyri" "com.t3tools.T3Code"] "Work")
     (onWorkspace ["zen" "yazi" "kitty"] "Utilities")
     (onWorkspace ["ferdium" "nchat" "discord" "Discord" "concord" "YouTube Music Desktop App"] "Entertainment")

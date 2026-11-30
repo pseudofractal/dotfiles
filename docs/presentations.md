@@ -1,40 +1,52 @@
 # Presentations
 
-`pdfpc` is installed for presenting PDFs. It is a presenter console: one window
-for the projector with only the slides, and one on the laptop with the current
-and next slide, speaker notes, a timer, and an overview.
+`present` opens a PDF with Sioyek rendering the slides and pdfpc providing the
+presenter console. Sioyek's custom color mode is turned off so the deck keeps
+its original palette.
 
 ## Quick start
 
 ```fish
-present            # fuzzy PDF picker
-present slides.pdf # open a specific deck
+present                        # fuzzy PDF picker
+present slides.pdf             # Sioyek slides + pdfpc console
+present --no-console slides.pdf # Sioyek presentation mode only
 ```
 
 With no arguments, `present` opens a fuzzy PDF picker over `~/Downloads`,
 `~/Documents`, `~/GitHub`, and `~/vault`. It uses `fd` to find PDFs and `fzf` to
-search them, with a first-page preview rendered by `chafa`.
+search them, with a `pdfinfo` summary in the preview pane.
 
-`present` passes every argument through to `pdfpc`; pdfpc has no subcommands,
-only flags. By default it adds `-w both` so the presenter and presentation
-windows stay separate. Pass `-w` or `--windowed` yourself to override that
-default.
-
-```fish
-present -M                              # list monitors
-present --help                          # pdfpc help
-present -w presenter -1 0 -2 1 deck.pdf # custom mode and screens
-present -S deck.pdf                     # single-screen mode
-```
+`present` takes a single PDF path and the optional `--no-console` flag; it does
+not pass pdfpc flags through.
 
 ## Vicinae
 
 Search for **Present PDF** in Vicinae. It lists Downloads, Documents, GitHub,
 and Vault with PDF counts. Typing searches every PDF in those folders; Enter
-starts pdfpc on the selected file. The action panel also has **Open in Sioyek**
-and **Copy Path**.
+starts `present` on the selected file. The action panel also has **Open in
+Sioyek** and **Copy Path**.
 
-## Why pdfpc
+## Presenter console
+
+`present` uses Sioyek as the projected renderer and pdfpc for the presenter
+console: notes, timer, and navigation. pdfpc controls the slide number; a
+polling bridge mirrors each change into Sioyek's presentation mode through
+Sioyek's IPC. Sioyek's custom color mode is turned off so the slides keep their
+original palette.
+
+`present --no-console` skips pdfpc and uses only Sioyek's presentation mode.
+`present-sioyek` is the explicit form of the console bridge.
+
+```fish
+present-sioyek slides.pdf
+```
+
+Keep the pdfpc console focused on the laptop and move the Sioyek window to the
+projector with `Mod-P`. On a single screen, `Mod+Left` and `Mod+Right` switch
+between the console and the slides. Close the pdfpc console to end the
+presentation; the bridge then closes its Sioyek instance.
+
+### Why the pdfpc console
 
 - Works with any PDF, including Typst and LaTeX exports.
 - Notes are written in the app and stored in a `slides.pdfpc` file next to the
@@ -43,7 +55,7 @@ and **Copy Path**.
   videos.
 - Mature, packaged in nixpkgs, and usable on Wayland.
 
-## Speaker notes
+### Speaker notes
 
 In the presenter window, press `Ctrl+N` to edit the note for the current slide
 and `Esc` to save it. Notes are Markdown by default (`-f markdown`) and stored in
@@ -53,7 +65,7 @@ pdfpc also displays notes embedded in the PDF, such as Beamer notes or PDF
 annotations. Notes imported from PDF annotations are read-only. For Typst
 Polylux decks, `polylux2pdfpc` converts the overlay metadata to `.pdfpc`.
 
-## Displays
+### Displays
 
 List the monitors pdfpc can see:
 
@@ -68,13 +80,17 @@ pdfpc -w both -1 0 -2 1 slides.pdf
 ```
 
 - `-1` is the presenter monitor, `-2` the presentation monitor.
-- `-w both` keeps both windows windowed; the default mode fullscreens the
-  presentation window.
+- `-w both` keeps both windows windowed; Niri then fullscreens the presentation
+  window so it renders at the output resolution.
 - `-W` enables the Wayland HiDPI workaround.
 
 The Niri configuration pins the `pdfpc - presenter` window to `eDP-1` and
-focuses it. Move the `pdfpc - presentation` window to the projector with
-`Mod-P`, then fullscreen it with `Mod-Ctrl-F`.
+focuses it. It also opens the `pdfpc - presentation` window fullscreen: a tiled
+window gets pdfpc's default half-width tile, and pdfpc renders the slides at the
+window size, so the presentation would look half-resolution. Fullscreen makes
+pdfpc render at the output resolution. Use `Mod+Left` to switch to the
+presenter console and `Mod+Right` to return to the slides. With a projector,
+move the fullscreen presentation window to it with `Mod-P`.
 
 If pdfpc still puts both windows on the laptop, add a rule for the projector
 output after finding its name with `niri msg outputs`:

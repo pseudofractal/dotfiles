@@ -1,4 +1,14 @@
-function present --description "Present a PDF with speaker notes using pdfpc"
+function present --description "Present a PDF with Sioyek slides and the pdfpc console"
+    argparse no-console h/help -- $argv
+    or return 2
+
+    if set -q _flag_help
+        echo "Usage: present [--no-console] [slides.pdf]"
+        echo "Present a PDF with Sioyek slides and the pdfpc presenter console."
+        echo "  --no-console  Use only Sioyek's presentation mode."
+        return 0
+    end
+
     if test (count $argv) -eq 0
         set -l roots ~/Downloads ~/Documents ~/GitHub ~/vault
         set -l dirs
@@ -21,20 +31,17 @@ function present --description "Present a PDF with speaker notes using pdfpc"
             return 130
         end
 
-        command pdfpc -w both "$selection"
-        return
+        set argv "$selection"
     end
 
-    set -l has_windowed 0
-    for arg in $argv
-        if string match -qr '^(-w|--windowed)' -- $arg
-            set has_windowed 1
-        end
+    if test (count $argv) -ne 1
+        echo "Usage: present [--no-console] [slides.pdf]" >&2
+        return 2
     end
 
-    if test $has_windowed -eq 1
-        command pdfpc $argv
+    if set -q _flag_no_console
+        present-sioyek --no-console $argv[1]
     else
-        command pdfpc -w both $argv
+        present-sioyek $argv[1]
     end
 end

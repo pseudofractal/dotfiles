@@ -151,11 +151,11 @@ async function loadPdfs(): Promise<PdfEntry[]> {
 }
 
 async function presentPdf(path: string): Promise<void> {
-  const child = spawn(resolveBinary("pdfpc"), ["-w", "both", path], {
+  const child = spawn(resolveBinary("fish"), ["-c", "present $argv[1]", path], {
     detached: true,
     stdio: "ignore",
   })
-  child.on("error", (error) => console.error("Could not start pdfpc", error))
+  child.on("error", (error) => console.error("Could not start present", error))
   child.unref()
   await closeMainWindow()
 }
