@@ -7,14 +7,37 @@ directory, and prompts for a target name.
 ## Usage
 
 ```fish
-template                         # pick a template with fzf
-template flake my-project        # create a project directory
-template typst notes.typ         # create a single file
+template                          # pick a template with fzf
+template flake my-project         # create a project directory
+template rust my-crate            # Rust project + Nix dev shell
+template python-uv my-app         # Python project managed by uv
+template julia MyPackage          # Julia package + Nix dev shell
+template typst notes.typ          # create a single file
+template --no-setup rust my-crate # copy without running setup.fish
+template help                     # usage and template list
+template help rust                # details for one template
 template --list
 ```
 
-`{{name}}`, `{{title}}`, `{{author}}`, `{{email}}`, `{{year}}`, `{{date}}`, and
-`{{uuid}}` are replaced in the copied files.
+Project templates run their `setup.fish` after copying unless `--no-setup` is
+given. The current setups run `direnv allow`, `uv sync` for Python, and
+`Pkg.instantiate()` for Julia.
+
+## Placeholders
+
+`{{name}}`, `{{slug}}`, `{{module}}`, `{{camel}}`, `{{title}}`, `{{author}}`,
+`{{email}}`, `{{year}}`, `{{date}}`, and `{{uuid}}` are replaced in file
+contents and file names.
+
+For a project named `my-app`:
+
+| Placeholder  | Value    |
+| ------------ | -------- |
+| `{{name}}`   | `my-app` |
+| `{{slug}}`   | `my-app` |
+| `{{module}}` | `my_app` |
+| `{{camel}}`  | `MyApp`  |
+| `{{title}}`  | `My app` |
 
 ## Adding a template
 
@@ -26,7 +49,11 @@ id|kind|source|description
 ```
 
 `kind` is `project` (copy a directory) or `file` (copy one file). `source` is
-relative to `templates/`. For example:
+relative to `templates/`.
+
+For project templates, `setup.fish` is reserved: it is not copied, and it is
+run in the new project directory after placeholders are replaced. Use
+`--no-setup` to skip it.
 
 ```text
 flake|project|flake|Nix flake with devShell, formatter, and direnv

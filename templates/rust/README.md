@@ -1,0 +1,5 @@
+# {{title}}
+
+```fish
+cargo run
+```

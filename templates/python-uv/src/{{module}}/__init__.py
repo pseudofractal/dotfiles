@@ -1,0 +1,5 @@
+"""{{title}}."""
+
+
+def main() -> None:
+    print("Hello from {{slug}}!")
