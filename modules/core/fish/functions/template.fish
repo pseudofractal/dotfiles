@@ -121,13 +121,17 @@ function template --description "Create a file or project from a template"
     set -l today (date +%F)
     set -l uuid (command cat /proc/sys/kernel/random/uuid 2>/dev/null)
 
-    # Author and email are often written into TOML or Typst string literals.
-    set -l author_literal (__template_literal_escape "$author")
-    set -l email_literal (__template_literal_escape "$email")
-
     # Every value is quoted so an empty one (no git user.email) keeps its slot.
     set -l keys name slug module camel crate title author email year date uuid
-    set -l values "$stem" "$derived[1]" "$derived[2]" "$derived[3]" "$derived[5]" "$derived[4]" "$author_literal" "$email_literal" (string sub -l 4 -- "$today") "$today" "$uuid"
+    set -l values "$stem" "$derived[1]" "$derived[2]" "$derived[3]" "$derived[5]" "$derived[4]" "$author" "$email" (string sub -l 4 -- "$today") "$today" "$uuid"
+
+    # File names take the values as they are. Contents put the free-text values
+    # inside string literals (TOML, Typst, Nix, Python), so quotes and backslashes are escaped.
+    set -l name_literal (__template_literal_escape "$stem")
+    set -l title_literal (__template_literal_escape "$derived[4]")
+    set -l author_literal (__template_literal_escape "$author")
+    set -l email_literal (__template_literal_escape "$email")
+    set -l literal_values "$name_literal" "$derived[1]" "$derived[2]" "$derived[3]" "$derived[5]" "$title_literal" "$author_literal" "$email_literal" (string sub -l 4 -- "$today") "$today" "$uuid"
 
     # Build everything in a staging directory so a failure leaves nothing behind.
     set -l stage
@@ -163,7 +167,14 @@ function template --description "Create a file or project from a template"
             set renamed (string replace -a -- "{{$keys[$i]}}" "$values[$i]" $renamed)
         end
         if test "$renamed" != "$base"
-            mv -- $path (path dirname $path)/$renamed
+            set -l renamed_path (path dirname $path)/$renamed
+            # mv would move a directory inside an existing directory of the same name, so refuse first.
+            if test -e $renamed_path
+                command rm -rf $stage
+                echo "template: cannot rename $base to $renamed; $renamed already exists in the template" >&2
+                return 1
+            end
+            mv -- $path $renamed_path
             or begin
                 command rm -rf $stage
                 echo "template: failed to rename $base to $renamed" >&2
@@ -174,7 +185,7 @@ function template --description "Create a file or project from a template"
 
     set -l sed_args
     for i in (seq (count $keys))
-        set -l sed_value (__template_sed_escape "$values[$i]")
+        set -l sed_value (__template_sed_escape "$literal_values[$i]")
         set -a sed_args -e "s|{{$keys[$i]}}|$sed_value|g"
     end
     set -l files (grep -rlIZ -F '{{' -- $stage | string split0)
@@ -207,19 +218,13 @@ function template --description "Create a file or project from a template"
     if test "$kind" = file
         mv -- $stage/$name $target
     else if test $fill_empty_dir -eq 1
-        cp -a $stage/. $target/
+        __template_fill_empty $stage $target
     else
         mv -- $stage $target
     end
     set -l move_status $status
 
     if test $move_status -ne 0
-        # A partial copy into the empty directory is ours to remove; it was empty before.
-        if test $fill_empty_dir -eq 1
-            for entry in (command ls -A $stage)
-                command rm -rf -- $target/$entry
-            end
-        end
         command rm -rf $stage
         echo "template: failed to move the result into place" >&2
         return 1

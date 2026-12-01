@@ -31,9 +31,10 @@ Options: `-l/--list`, `-h/--help`, `-n/--dry-run`, `--no-setup`, `--no-git`,
   filled in place and named after the directory.
 - **Failure while building:** the result is built in a staging directory next
   to the target and moved into place at the end, so a failed run leaves no
-  half-built project. Filling an empty directory copies into it, and a failed
-  copy removes what it copied. If the result is in place but the staging
-  directory cannot be removed, the command prints its path and still succeeds.
+  half-built project. Filling an empty directory moves the result in one entry
+  at a time; if a move fails, the entries already moved are removed, so the
+  directory is empty again. If the result is in place but the staging directory
+  cannot be removed, the command prints its path and still succeeds.
 - **Git:** a new project gets `git init` and `git add -A` (not committed), or
   `git add --intent-to-add` inside an existing repository. Nix flakes only see
   tracked files, so this keeps `use flake` working. `--no-git` skips it.
@@ -72,9 +73,13 @@ For a project named `my-app`:
 | `{{title}}`  | `My app` |
 
 `{{author}}` and `{{email}}` come from `git config`; with no `user.email` the
-email is empty. They also escape `\` and `"`, so they are safe inside TOML and
-Typst string literals. Other values are not escaped, so keep quotes and
-backslashes out of names that end up in string literals.
+email is empty.
+
+In file contents, `{{name}}`, `{{title}}`, `{{author}}`, and `{{email}}` are
+escaped for string literals: `\` becomes `\\` and `"` becomes `\"`. That keeps
+TOML, Typst, Nix, and Python strings valid when a name has quotes. Markdown
+renders those escapes as the original characters. File and directory names get
+the values as they are.
 
 Pick the placeholder by the syntax it fills: `{{module}}` for identifiers
 (Python packages, Julia modules, Nix attribute paths), `{{crate}}` for the Cargo
@@ -109,5 +114,9 @@ placeholders left in contents or names, name derivation, TOML and Typst
 escaping, a missing `user.email`, digit-leading names, dry runs, existing
 targets, quoted `cd` paths, setup status, failed renames, staging cleanup,
 unknown-placeholder warnings, dotfile aliases, and git handling. Setup scripts
-are tested with a fake `direnv`, so the tests do not run `uv`, Julia, or Cargo.
-Check that a generated project builds in its Nix dev shell by hand.
+are tested with a fake `direnv`, so the default run does not touch Nix.
+
+`TEMPLATE_BUILD_CHECKS=1 fish tests/template.fish` also builds the generated
+Rust, python-uv, and julia projects in their Nix dev shells (`cargo run`,
+`uv run pytest`, `Pkg.test()`) and parses the generated Nix files. It needs Nix
+and network access.

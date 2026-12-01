@@ -4,6 +4,8 @@
 
 set -l repo (path resolve (status dirname)/..)
 set -l scratch (mktemp -d)
+set -l user_config_home $XDG_CONFIG_HOME
+set -l user_git_config $GIT_CONFIG_GLOBAL
 set -gx XDG_DATA_HOME $scratch/data
 set -gx GIT_CONFIG_GLOBAL $scratch/gitconfig
 # Setup runs in a child fish, which would otherwise load the user's config and move
@@ -62,6 +64,14 @@ expect $status "author escaped in Project.toml"
 template $quiet typst notes.typ </dev/null >/dev/null 2>&1
 grep -qxF '#set document(title: "Notes", author: "A & B | C \\\\ D \"E\"")' notes.typ
 expect $status "author escaped in Typst"
+
+# Quotes in the title are escaped in contents, so the generated syntax stays valid.
+template $quiet typst 'My "Quoted" Notes.typ' </dev/null >/dev/null 2>&1
+grep -qxF '#set document(title: "My \"Quoted\" Notes", author: "A & B | C \\\\ D \"E\"")' 'My "Quoted" Notes.typ'
+expect $status "quotes in the title are escaped in Typst"
+template $quiet nix-module 'say "hi".nix' </dev/null >/dev/null 2>&1
+grep -qF 'mkEnableOption "Say \"hi\""' 'say "hi".nix'
+expect $status "quotes in the title are escaped in Nix"
 
 # Without git user.email the later placeholders keep their own values.
 set -l global_config $GIT_CONFIG_GLOBAL
@@ -127,6 +137,45 @@ grep -q '^name = "inplace"' Cargo.toml
 expect $status "fills empty directory"
 cd $work
 
+# A real failure while filling an empty directory leaves it empty.
+mkdir locked
+chmod 555 locked
+template $quiet rust locked </dev/null >$scratch/locked.log 2>&1
+set -l locked_status $status
+chmod 755 locked
+test $locked_status -ne 0
+expect $status "filling a read-only empty directory fails"
+test (count (command ls -A locked)) -eq 0
+expect $status "failed fill leaves the directory empty"
+
+# The fill helper leaves a directory that is no longer empty alone.
+functions -q __template_fill_empty
+expect $status "fill helper is defined"
+set -l fill_stage $scratch/fill-stage
+set -l fill_target $scratch/fill-target
+mkdir $fill_stage $fill_target
+printf 'first\n' >$fill_stage/a-first.txt
+printf 'last\n' >$fill_stage/z-fail-me.txt
+printf 'mine\n' >$fill_target/keep.txt
+__template_fill_empty $fill_stage $fill_target 2>/dev/null
+set -l busy_status $status
+test $busy_status -ne 0; and test -f $fill_target/keep.txt; and test -f $fill_stage/a-first.txt
+expect $status "a directory that is no longer empty is left alone"
+command rm $fill_target/keep.txt
+
+# Moves made before a later failure are undone, so the directory is empty again.
+function mv
+    string match -q '*fail-me*' -- $argv; and return 1
+    command mv $argv
+end
+__template_fill_empty $fill_stage $fill_target 2>/dev/null
+set -l partial_status $status
+functions -e mv
+test $partial_status -ne 0
+expect $status "a later failed move makes the fill fail"
+test (count (command ls -A $fill_target)) -eq 0
+expect $status "moves made before the failure are undone"
+
 # Printed cd commands quote the path.
 template $quiet julia "odd name" </dev/null >$scratch/odd-name.log 2>&1
 grep -qxE "Next: cd ('odd name'|odd\\\\ name)" $scratch/odd-name.log
@@ -164,16 +213,25 @@ for template_id in python-uv julia
     expect $status "$template_id setup without direnv names the Nix command"
 end
 
-# A failed rename stops the run and leaves no project behind.
-function mv
-    string match -q '*{{*' -- $argv; and return 1
-    command mv $argv
-end
-template $quiet julia rename-fails </dev/null >/dev/null 2>&1
-set -l rename_status $status
-functions -e mv
-test $rename_status -ne 0; and not test -e rename-fails
-expect $status "failed rename is reported and writes nothing"
+# A real rename collision (a non-empty directory already has the new name) fails with the reason.
+set -l collide_data $scratch/collide-data
+mkdir -p $collide_data
+cp -R $repo/templates $collide_data/templates
+mkdir -p "$collide_data/templates/collide/{{camel}}" $collide_data/templates/collide/Thing
+printf 'inner\n' >"$collide_data/templates/collide/{{camel}}/inner.txt"
+printf 'other\n' >$collide_data/templates/collide/Thing/other.txt
+printf 'collide|project|collide|Rename collision test\n' >>$collide_data/templates/manifest.tsv
+set -l data_home $XDG_DATA_HOME
+set -gx XDG_DATA_HOME $collide_data
+template $quiet collide thing >$scratch/collide.log 2>&1
+set -l collide_status $status
+set -gx XDG_DATA_HOME $data_home
+test $collide_status -ne 0
+expect $status "rename collision exits non-zero"
+grep -qF 'cannot rename {{camel}} to Thing; Thing already exists' $scratch/collide.log
+expect $status "rename collision reports the clash"
+not test -e thing
+expect $status "rename collision writes nothing"
 
 # A staging directory that cannot be removed after a successful move is reported, not fatal.
 set -l failing_bin $scratch/failing-bin
@@ -259,6 +317,58 @@ expect $status "no staging directories left behind"
 template rust a b c </dev/null >/dev/null 2>&1
 test $status -eq 2
 expect $status "extra argument is a usage error"
+
+# Opt-in: build the generated projects in their Nix dev shells (needs Nix and network).
+if set -q TEMPLATE_BUILD_CHECKS
+    # Nix reads the user's config, which the scratch setup above hides.
+    set -gx XDG_CONFIG_HOME $user_config_home
+    set -gx GIT_CONFIG_GLOBAL $user_git_config
+    set -l build_dir $work/built
+    mkdir -p $build_dir
+    cd $build_dir
+
+    template --no-setup --no-git --no-cd rust built-rust </dev/null >/dev/null 2>&1
+    pushd built-rust
+    nix develop -c cargo run --quiet >$build_dir/rust.log 2>&1
+    set -l rust_status $status
+    popd
+    test $rust_status -eq 0; and grep -qF 'Hello from built-rust!' $build_dir/rust.log
+    expect $status "generated Rust project runs in its dev shell"
+
+    template --no-setup --no-git --no-cd rust 2fast </dev/null >/dev/null 2>&1
+    pushd 2fast
+    nix develop -c cargo run --quiet >$build_dir/rust-digit.log 2>&1
+    set -l digit_status $status
+    popd
+    test $digit_status -eq 0
+    expect $status "generated Rust project with a digit-leading name builds"
+
+    template --no-setup --no-git --no-cd python-uv built-py </dev/null >/dev/null 2>&1
+    pushd built-py
+    nix develop -c uv run pytest -q >$build_dir/py.log 2>&1
+    set -l py_status $status
+    popd
+    test $py_status -eq 0
+    expect $status "generated python-uv project passes its tests in its dev shell"
+
+    template --no-setup --no-git --no-cd julia built-jl </dev/null >/dev/null 2>&1
+    pushd built-jl
+    nix develop -c julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test()' >$build_dir/jl.log 2>&1
+    set -l jl_status $status
+    popd
+    test $jl_status -eq 0
+    expect $status "generated Julia package passes its tests in its dev shell"
+
+    template --no-setup --no-git --no-cd nix-module 'say "hi".nix' </dev/null >/dev/null 2>&1
+    nix-instantiate --parse 'say "hi".nix' >/dev/null 2>&1
+    expect $status "generated Nix module with quotes parses"
+    template --no-setup --no-git --no-cd flake built-flake </dev/null >/dev/null 2>&1
+    nix-instantiate --parse built-flake/flake.nix >/dev/null 2>&1
+    expect $status "generated flake parses"
+    cd $work
+else
+    echo "skip build checks; set TEMPLATE_BUILD_CHECKS=1 to build the generated projects"
+end
 
 rm -rf $scratch
 if test $failures -gt 0
