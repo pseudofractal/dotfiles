@@ -1,10 +1,14 @@
-command -q direnv; and direnv allow
-
-if command -q direnv
-    if direnv exec . julia --project=. -e 'using Pkg; Pkg.instantiate()'
-        exit 0
-    end
+if not command -q direnv
+    echo "Run with the Nix toolchain:"
+    echo "  nix develop -c julia --project=. -e 'using Pkg; Pkg.instantiate()'"
+    return 1
 end
 
-echo "Run with the Nix toolchain:"
-echo "  nix develop -c julia --project=. -e 'using Pkg; Pkg.instantiate()'"
+direnv allow; or return $status
+direnv exec . julia --project=. -e 'using Pkg; Pkg.instantiate()'
+set -l instantiate_status $status
+if test $instantiate_status -ne 0
+    echo "Run with the Nix toolchain:"
+    echo "  nix develop -c julia --project=. -e 'using Pkg; Pkg.instantiate()'"
+end
+return $instantiate_status

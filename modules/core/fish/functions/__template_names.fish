@@ -1,4 +1,4 @@
-function __template_names --description "Print slug, module, camel, and title forms of a name, one per line" --argument-names stem
+function __template_names --description "Print slug, module, camel, title, and crate forms of a name, one per line" --argument-names stem
     set -l slug (string lower -- $stem | string replace -ra '[^a-z0-9]+' '-' | string replace -ra '^-+|-+$' '')
     test -n "$slug"; or set slug project
 
@@ -16,5 +16,9 @@ function __template_names --description "Print slug, module, camel, and title fo
     test -n "$title"; or set title $stem
     set title (string upper -- (string sub -l 1 -- $title))(string sub -s 2 -- $title)
 
-    printf '%s\n' $slug $module $camel $title
+    # Cargo package names may not start with a digit.
+    set -l crate $slug
+    string match -qr '^[0-9]' -- $crate; and set crate "_$crate"
+
+    printf '%s\n' $slug $module $camel $title $crate
 end

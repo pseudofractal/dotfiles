@@ -29,8 +29,11 @@ Options: `-l/--list`, `-h/--help`, `-n/--dry-run`, `--no-setup`, `--no-git`,
 - **No target given:** you are prompted; Enter accepts the default.
 - **Target exists:** nothing is touched. An existing _empty_ directory is
   filled in place and named after the directory.
-- **Failure at any step:** the result is built in a staging directory next to
-  the target and moved into place at the end, so no half-built project is left.
+- **Failure while building:** the result is built in a staging directory next
+  to the target and moved into place at the end, so a failed run leaves no
+  half-built project. Filling an empty directory copies into it, and a failed
+  copy removes what it copied. If the result is in place but the staging
+  directory cannot be removed, the command prints its path and still succeeds.
 - **Git:** a new project gets `git init` and `git add -A` (not committed), or
   `git add --intent-to-add` inside an existing repository. Nix flakes only see
   tracked files, so this keeps `use flake` working. `--no-git` skips it.
@@ -45,14 +48,17 @@ through `direnv exec`, so tools always come from the Nix dev shell. The Python
 dev shell sets `UV_PYTHON` to the Nix Python and `UV_PYTHON_DOWNLOADS=never`,
 so uv never provisions its own interpreter. If `direnv` is unavailable, setup
 prints a `nix develop -c …` command to run instead of using system tools. If
-setup fails, the project is kept and the retry command is printed.
+setup fails, the project is kept, the command exits non-zero, and the retry
+command is printed. A `setup.fish` must return a non-zero status when its work
+fails, for example with `return $status` after the failing command.
 
 ## Placeholders
 
-`{{name}}`, `{{slug}}`, `{{module}}`, `{{camel}}`, `{{title}}`, `{{author}}`,
-`{{email}}`, `{{year}}`, `{{date}}`, and `{{uuid}}` are replaced in text file
-contents and in file and directory names. Values containing `&`, `|`, or `\`
-are safe. Unknown `{{…}}` placeholders are left as-is with a warning.
+`{{name}}`, `{{slug}}`, `{{module}}`, `{{camel}}`, `{{crate}}`, `{{title}}`,
+`{{author}}`, `{{email}}`, `{{year}}`, `{{date}}`, and `{{uuid}}` are replaced in
+text file contents and in file and directory names. Values are inserted
+literally, so `&`, `|`, and `\` are safe. Unknown `{{…}}` placeholders, in
+contents or names, are left as-is and listed in a warning.
 
 For a project named `my-app`:
 
@@ -62,9 +68,18 @@ For a project named `my-app`:
 | `{{slug}}`   | `my-app` |
 | `{{module}}` | `my_app` |
 | `{{camel}}`  | `MyApp`  |
+| `{{crate}}`  | `my-app` |
 | `{{title}}`  | `My app` |
 
-`{{author}}` and `{{email}}` come from `git config`.
+`{{author}}` and `{{email}}` come from `git config`; with no `user.email` the
+email is empty. They also escape `\` and `"`, so they are safe inside TOML and
+Typst string literals. Other values are not escaped, so keep quotes and
+backslashes out of names that end up in string literals.
+
+Pick the placeholder by the syntax it fills: `{{module}}` for identifiers
+(Python packages, Julia modules, Nix attribute paths), `{{crate}}` for the Cargo
+package name (it gets a leading `_` when the name starts with a digit, since
+Cargo rejects those), and `{{slug}}` for package and flake names.
 
 ## Adding a template
 
@@ -88,7 +103,11 @@ typst|file|typst/main.typ|Typst document
 
 ## Tests
 
-`fish tests/template.fish` exercises the command against the repository's
-templates in a scratch directory (rendering of every template, name
-derivation, special characters, dry run, existing targets, git handling,
-staging cleanup).
+`fish tests/template.fish` runs the command against the repository's templates
+in a scratch directory. It covers rendering of every template with no
+placeholders left in contents or names, name derivation, TOML and Typst
+escaping, a missing `user.email`, digit-leading names, dry runs, existing
+targets, quoted `cd` paths, setup status, failed renames, staging cleanup,
+unknown-placeholder warnings, dotfile aliases, and git handling. Setup scripts
+are tested with a fake `direnv`, so the tests do not run `uv`, Julia, or Cargo.
+Check that a generated project builds in its Nix dev shell by hand.

@@ -1,5 +1,5 @@
 {
-  description = "{{name}}";
+  description = "{{slug}}";
 
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 

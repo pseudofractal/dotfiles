@@ -100,7 +100,11 @@ function template --description "Create a file or project from a template"
         set fill_empty_dir 1
     else if test -e "$target"
         echo "template: $target already exists; nothing was changed" >&2
-        echo "Pick another name, or use an empty directory." >&2
+        if test "$kind" = project
+            echo "Pick another name, or use an empty directory." >&2
+        else
+            echo "Pick another name." >&2
+        end
         return 1
     end
     set target (path resolve -- $target)
@@ -111,14 +115,19 @@ function template --description "Create a file or project from a template"
     set -l stem $name
     test "$kind" = file; and set stem (string replace -r '(.)\.[^.]+$' '$1' -- $name)
     set -l derived (__template_names $stem)
-    set -l author (git config --get user.name 2>/dev/null)
+    set -l author (command git config --get user.name 2>/dev/null)
     test -n "$author"; or set author (whoami)
-    set -l email (git config --get user.email 2>/dev/null)
+    set -l email (command git config --get user.email 2>/dev/null)
     set -l today (date +%F)
-    set -l uuid (cat /proc/sys/kernel/random/uuid 2>/dev/null)
+    set -l uuid (command cat /proc/sys/kernel/random/uuid 2>/dev/null)
 
-    set -l keys name slug module camel title author email year date uuid
-    set -l values $stem $derived[1] $derived[2] $derived[3] $derived[4] $author $email (string sub -l 4 -- $today) $today $uuid
+    # Author and email are often written into TOML or Typst string literals.
+    set -l author_literal (__template_literal_escape "$author")
+    set -l email_literal (__template_literal_escape "$email")
+
+    # Every value is quoted so an empty one (no git user.email) keeps its slot.
+    set -l keys name slug module camel crate title author email year date uuid
+    set -l values "$stem" "$derived[1]" "$derived[2]" "$derived[3]" "$derived[5]" "$derived[4]" "$author_literal" "$email_literal" (string sub -l 4 -- "$today") "$today" "$uuid"
 
     # Build everything in a staging directory so a failure leaves nothing behind.
     set -l stage
@@ -127,19 +136,22 @@ function template --description "Create a file or project from a template"
     else
         mkdir -p $parent; or return 1
         set stage $parent/.template-$fish_pid
-        mkdir $stage; or return 1
+        mkdir $stage; or begin
+            echo "template: cannot create the staging directory $stage" >&2
+            return 1
+        end
     end
 
     if test "$kind" = project
         cp -rP --preserve=mode $source/. $stage/
         and chmod -R u+w $stage
-        and rm -f $stage/setup.fish
+        and command rm -f $stage/setup.fish
     else
         cp --preserve=mode $source $stage/$name
         and chmod u+w $stage/$name
     end
     or begin
-        rm -rf $stage
+        command rm -rf $stage
         echo "template: failed to copy $source" >&2
         return 1
     end
@@ -148,29 +160,39 @@ function template --description "Create a file or project from a template"
         set -l base (path basename $path)
         set -l renamed $base
         for i in (seq (count $keys))
-            set renamed (string replace -a -- "{{$keys[$i]}}" $values[$i] $renamed)
+            set renamed (string replace -a -- "{{$keys[$i]}}" "$values[$i]" $renamed)
         end
-        test "$renamed" = "$base"; or mv -- $path (path dirname $path)/$renamed
+        if test "$renamed" != "$base"
+            mv -- $path (path dirname $path)/$renamed
+            or begin
+                command rm -rf $stage
+                echo "template: failed to rename $base to $renamed" >&2
+                return 1
+            end
+        end
     end
 
     set -l sed_args
     for i in (seq (count $keys))
-        set -l escaped (string replace -ra '([\\\\&|])' '\\\\$1' -- $values[$i])
-        set -a sed_args -e "s|{{$keys[$i]}}|$escaped|g"
+        set -l sed_value (__template_sed_escape "$values[$i]")
+        set -a sed_args -e "s|{{$keys[$i]}}|$sed_value|g"
     end
     set -l files (grep -rlIZ -F '{{' -- $stage | string split0)
     if test (count $files) -gt 0
         sed -i $sed_args -- $files
         or begin
-            rm -rf $stage
+            command rm -rf $stage
             echo "template: failed to fill in placeholders" >&2
             return 1
         end
     end
 
-    set -l leftovers (grep -rIohE '\{\{[A-Za-z_]+\}\}' -- $stage | sort -u)
-    if test (count $leftovers) -gt 0
-        echo "template: unknown placeholders left as-is: $leftovers" >&2
+    # Anything still in braces is a placeholder this template does not know.
+    set -l unknown_in_files (grep -rIohE '\{\{[A-Za-z_][A-Za-z0-9_]*\}\}' -- $stage | sort -u)
+    set -l unknown_in_names (find $stage -name '*{{*}}*' | string replace -r '.*/' '')
+    set -l unknown $unknown_in_files $unknown_in_names
+    if test (count $unknown) -gt 0
+        echo "template: unknown placeholders left as-is: $unknown" >&2
     end
 
     if set -q _flag_dry_run
@@ -178,21 +200,40 @@ function template --description "Create a file or project from a template"
         for created in (find $stage -mindepth 1 | sort | string replace "$stage/" '')
             echo "  $created"
         end
-        rm -rf $stage
+        command rm -rf $stage
         return 0
     end
 
     if test "$kind" = file
-        mv -- $stage/$name $target; and rmdir $stage
+        mv -- $stage/$name $target
     else if test $fill_empty_dir -eq 1
-        cp -a $stage/. $target/; and rm -rf $stage
+        cp -a $stage/. $target/
     else
         mv -- $stage $target
     end
-    or begin
-        rm -rf $stage
+    set -l move_status $status
+
+    if test $move_status -ne 0
+        # A partial copy into the empty directory is ours to remove; it was empty before.
+        if test $fill_empty_dir -eq 1
+            for entry in (command ls -A $stage)
+                command rm -rf -- $target/$entry
+            end
+        end
+        command rm -rf $stage
         echo "template: failed to move the result into place" >&2
         return 1
+    end
+
+    # The result is in place. A staging directory that cannot be removed is reported, not fatal.
+    set -l cleanup_failed 0
+    if test "$kind" = file
+        command rmdir $stage; or set cleanup_failed 1
+    else if test $fill_empty_dir -eq 1
+        command rm -rf $stage; or set cleanup_failed 1
+    end
+    if test $cleanup_failed -eq 1
+        echo "template: could not remove the staging directory "(string escape -- $stage) >&2
     end
 
     echo "Created $display_target from $template_id ($description)"
@@ -200,12 +241,12 @@ function template --description "Create a file or project from a template"
 
     # Nix flakes only see tracked files, so make sure git knows about them.
     if not set -q _flag_no_git; and command -q git
-        if git -C $target rev-parse --is-inside-work-tree >/dev/null 2>&1
-            git -C $target add --intent-to-add -- . >/dev/null 2>&1
+        if command git -C $target rev-parse --is-inside-work-tree >/dev/null 2>&1
+            command git -C $target add --intent-to-add -- . >/dev/null 2>&1
             and echo "Marked new files as intent-to-add in the enclosing git repository"
         else
-            git -C $target init -q
-            and git -C $target add -A
+            command git -C $target init -q
+            and command git -C $target add -A
             and echo "Initialized a git repository (files staged, not committed)"
         end
     end
@@ -216,14 +257,14 @@ function template --description "Create a file or project from a template"
         if not fish -c 'cd $argv[1]; source $argv[2]' $target $source/setup.fish
             set setup_failed 1
             echo "template: setup failed; the project was still created" >&2
-            echo "Retry with: cd $display_target; source $source/setup.fish" >&2
+            echo "Retry with: cd "(string escape -- $display_target)"; source "(string escape -- $source/setup.fish) >&2
         end
     end
 
     if not set -q _flag_no_cd
         cd $target
     else if test "$display_target" != .
-        echo "Next: cd $display_target"
+        echo "Next: cd "(string escape -- $display_target)
     end
 
     return $setup_failed

@@ -4,9 +4,9 @@
   pkgs,
   ...
 }: let
-  cfg = config.{{name}};
+  cfg = config.{{module}};
 in {
-  options.{{name}} = {
+  options.{{module}} = {
     enable = lib.mkEnableOption "{{title}}";
     package = lib.mkPackageOption pkgs "hello" {};
   };

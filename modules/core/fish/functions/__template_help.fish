@@ -76,7 +76,8 @@ function __template_help --description "Print template usage, or details for one
     echo "Placeholders, replaced in file contents and file names. For a target"
     echo "named 'my-app':"
     echo "  {{name}} my-app  {{slug}} my-app  {{module}} my_app  {{camel}} MyApp"
-    echo "  {{title}} 'My app'  {{author}} {{email}} {{year}} {{date}} {{uuid}}"
+    echo "  {{crate}} my-app  {{title}} 'My app'  {{author}} {{email}}"
+    echo "  {{year}} {{date}} {{uuid}}"
     echo
     echo "Templates are installed at $root (source: templates/ in the dotfiles;"
     echo "run 'rebuild' to refresh). See docs/templates.md to add one."
