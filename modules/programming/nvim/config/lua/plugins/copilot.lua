@@ -32,8 +32,7 @@ return {
       {
         "<M-l>",
         function()
-          local insert_mode = vim.startswith(vim.api.nvim_get_mode().mode, "i")
-          if insert_mode then
+          if vim.startswith(vim.api.nvim_get_mode().mode, "i") then
             local ok, suggestion = pcall(require, "copilot.suggestion")
             if ok and suggestion.is_visible() then
               suggestion.accept()
@@ -42,19 +41,12 @@ return {
           end
 
           local nes = require("sidekick.nes")
-          if nes.have() and nes.apply() then
-            return
-          end
-
-          if insert_mode then
-            local ok, completion = pcall(require, "blink.cmp")
-            if ok and completion.is_menu_visible() then
-              completion.accept({ index = completion.get_selected_item_idx() or 1 })
-            end
+          if nes.have() then
+            nes.apply()
           end
         end,
         mode = { "n", "i", "x" },
-        desc = "Accept Copilot suggestion or completion",
+        desc = "Accept Copilot suggestion",
       },
       {
         "<leader>aa",

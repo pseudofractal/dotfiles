@@ -217,12 +217,12 @@ have Vitest configured.
 - `fig`, `tbl`, `eq` and `pkg` scaffold Typst figures, tables, labeled
   equations and package imports
 
-In insert mode with completions open: `tab` accepts, `up` and
-`down` cycle, `ctrl-space` opens the menu, `ctrl-l` jumps the
-snippet forward, `enter` does nothing to completions. In insert mode, `alt-l`
-accepts Copilot ghost text first, then a Copilot next-edit suggestion, then
-an item from the completion menu. In normal and visual mode, `alt-l` applies
-an available next-edit suggestion.
+In insert mode, `alt-space` opens the completion list, `up` and `down`
+cycle through it, and `tab` accepts a completion. `ctrl-space` opens the
+list or toggles documentation, and `ctrl-l` jumps to the next snippet
+placeholder. `enter` leaves completions alone. `alt-l` accepts Copilot
+ghost text or a Copilot next-edit suggestion. In normal and visual mode,
+it applies an available next-edit suggestion.
 `:Sidekick nes update` requests a suggestion, `:Sidekick nes clear`
 dismisses it, and `:Sidekick nes toggle` turns NES on or off.
 

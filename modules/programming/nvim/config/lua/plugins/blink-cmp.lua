@@ -13,6 +13,7 @@ return {
     keymap = {
       preset = "super-tab",
       ["<C-space>"] = { "show", "show_documentation", "hide_documentation" },
+      ["<M-Space>"] = { "show" },
       ["<Tab>"] = {
         function(cmp)
           if cmp.is_ghost_text_visible() then
