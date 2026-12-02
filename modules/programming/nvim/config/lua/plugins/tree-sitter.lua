@@ -9,6 +9,7 @@ return {
           "c",
           "cpp",
           "julia",
+          "lean",
           "lua",
           "markdown",
           "markdown_inline",
@@ -16,6 +17,9 @@ return {
           "python",
           "typst",
           "typescript",
+        },
+        overrides = {
+          lean = { url = "https://github.com/Julian/tree-sitter-lean" },
         },
       })
 
