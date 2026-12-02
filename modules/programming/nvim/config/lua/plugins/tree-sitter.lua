@@ -5,18 +5,10 @@ return {
     config = function()
       require("arborist").setup({
         ensure_installed = {
-          "bash",
-          "c",
-          "cpp",
           "julia",
           "lean",
-          "lua",
-          "markdown",
-          "markdown_inline",
           "nix",
-          "python",
           "typst",
-          "typescript",
         },
         overrides = {
           lean = { url = "https://github.com/Julian/tree-sitter-lean" },

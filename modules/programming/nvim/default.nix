@@ -25,8 +25,8 @@
     nixd
     rust-analyzer
     svelte-language-server
-    taplo
     tailwindcss-language-server
+    taplo
     tinymist
     ty
     vscode-langservers-extracted
@@ -70,8 +70,7 @@ in {
     plugins = [];
     extraWrapperArgs =
       ["--set" "JULIA_NUM_THREADS" "4"]
-      ++ lib.optionals (!isAndroid) ["--set" "JETLS_JULIA_CMD" (lib.getExe pkgs.julia)]
-      ++ lib.optionals (!isAndroid) ["--set" "LLAMA_LOCAL_ENABLE" "1"];
+      ++ lib.optionals (!isAndroid) ["--set" "JETLS_JULIA_CMD" (lib.getExe pkgs.julia)];
   };
 
   home.packages = with pkgs;
