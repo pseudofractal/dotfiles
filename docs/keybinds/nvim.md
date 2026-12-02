@@ -220,8 +220,9 @@ have Vitest configured.
 In insert mode with completions open: `tab` accepts, `up` and
 `down` cycle, `ctrl-space` opens the menu, `ctrl-l` jumps the
 snippet forward, `enter` does nothing to completions. In insert mode, `alt-l`
-accepts a visible completion or Copilot inline suggestion. In normal, insert,
-and visual mode, it can also apply a visible Copilot next-edit suggestion.
+accepts Copilot ghost text first, then a Copilot next-edit suggestion, then
+an item from the completion menu. In normal and visual mode, `alt-l` applies
+an available next-edit suggestion.
 `:Sidekick nes update` requests a suggestion, `:Sidekick nes clear`
 dismisses it, and `:Sidekick nes toggle` turns NES on or off.
 
