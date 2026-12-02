@@ -1,3 +1,7 @@
+local function can_format(bufnr)
+  return vim.fs.basename(vim.api.nvim_buf_get_name(bufnr)) ~= "secrets.yaml"
+end
+
 return {
   "stevearc/conform.nvim",
   event = { "BufWritePre" },
@@ -5,7 +9,10 @@ return {
     {
       "<leader>cf",
       function()
-        require("conform").format({ async = true })
+        local bufnr = vim.api.nvim_get_current_buf()
+        if can_format(bufnr) then
+          require("conform").format({ bufnr = bufnr, async = true })
+        end
       end,
       desc = "Format the current buffer",
     },
@@ -30,14 +37,11 @@ return {
           cwd = require("conform.util").root_file(".git"),
           require_cwd = true,
           stdin = false,
-          condition = function(_, ctx)
-            return vim.fn.fnamemodify(ctx.filename, ":t") ~= "secrets.yaml"
-          end,
         },
       },
       notify_on_error = true,
       format_after_save = function(bufnr)
-        if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
+        if not can_format(bufnr) or vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
           return
         end
         return { timeout_ms = 60000 }

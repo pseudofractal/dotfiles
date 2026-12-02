@@ -54,10 +54,17 @@ local function typescript_root_dir(use_native)
     end
 
     -- Both servers check the same compiler, even when ts_ls attaches to an individual package.
+    local filename = vim.api.nvim_buf_get_name(bufnr)
     check_native_typescript(project_tsc(compiler_root), function(native)
-      if native == use_native and vim.api.nvim_buf_is_valid(bufnr) then
-        on_dir(native and compiler_root or package_root or workspace_root)
+      if native ~= use_native or not vim.api.nvim_buf_is_valid(bufnr) then
+        return
       end
+      if vim.api.nvim_buf_get_name(bufnr) ~= filename then
+        return
+      end
+
+      vim.b[bufnr].typescript_server = native and "tsc" or "ts_ls"
+      on_dir(native and compiler_root or package_root or workspace_root)
     end)
   end
 end
@@ -69,6 +76,28 @@ local function on_lsp_attach(event)
   end
   local bufnr = event.buf
   local is_typescript = client.name == "tsc" or client.name == "ts_ls"
+
+  if is_typescript then
+    local selected_server = vim.b[bufnr].typescript_server
+    if selected_server and client.name ~= selected_server then
+      -- LspAttach fires before Neovim records this client as attached.
+      vim.schedule(function()
+        if
+          vim.api.nvim_buf_is_valid(bufnr)
+          and vim.b[bufnr].typescript_server ~= client.name
+          and vim.lsp.buf_is_attached(bufnr, client.id)
+        then
+          vim.lsp.buf_detach_client(bufnr, client.id)
+        end
+      end)
+      return
+    end
+
+    local previous_server = client.name == "tsc" and "ts_ls" or "tsc"
+    for _, previous in ipairs(vim.lsp.get_clients({ bufnr = bufnr, name = previous_server })) do
+      vim.lsp.buf_detach_client(bufnr, previous.id)
+    end
+  end
 
   local function map_lsp_key(keys, action, description)
     vim.keymap.set("n", keys, action, { buffer = bufnr, desc = "LSP: " .. description })
@@ -302,11 +331,6 @@ return {
         yamlls = {},
         astro = {
           filetypes = { "astro", "mdx" },
-          init_options = {
-            typescript = {
-              tsdk = vim.fs.joinpath(vim.fn.getcwd(), "node_modules", "typescript", "lib"),
-            },
-          },
         },
         ruff = {
           init_options = {
