@@ -53,8 +53,7 @@ Leader is `space`. Uppercase means `shift` plus the key (`dB` is
 - `ghp` preview hunk, `ghb` blame line, `ghd` diff this
 - `]h` next hunk, `[h` previous hunk
 
-The `gd` and `gD` pairs shadow Vim's natives, but only in buffers
-with an LSP running. Everywhere else the natives still work.
+Use `space gd` and `space gD` in buffers with an LSP running.
 
 ## Languages (`L`)
 

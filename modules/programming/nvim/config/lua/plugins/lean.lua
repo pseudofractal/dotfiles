@@ -1,3 +1,7 @@
+local function formatter_path(project_root)
+  return vim.fs.joinpath(project_root, ".lake", "packages", "lean-fmt", ".lake", "build", "bin", "lean-fmt")
+end
+
 return {
   {
     "Julian/lean.nvim",
@@ -22,21 +26,12 @@ return {
       vim.lsp.config("lean-fmt", {
         cmd = function(dispatchers, client_config)
           local project_root = client_config.root_dir
-          local formatter =
-            vim.fs.joinpath(project_root, ".lake", "packages", "lean-fmt", ".lake", "build", "bin", "lean-fmt")
-
-          return vim.lsp.rpc.start({ formatter, "lsp" }, dispatchers, { cwd = project_root })
+          return vim.lsp.rpc.start({ formatter_path(project_root), "lsp" }, dispatchers, { cwd = project_root })
         end,
         filetypes = { "lean" },
         root_dir = function(bufnr, on_dir)
           local project_root = vim.fs.root(bufnr, { "lakefile.lean", "lakefile.toml" })
-          if not project_root then
-            return
-          end
-
-          local formatter =
-            vim.fs.joinpath(project_root, ".lake", "packages", "lean-fmt", ".lake", "build", "bin", "lean-fmt")
-          if vim.fn.executable(formatter) == 1 then
+          if project_root and vim.fn.executable(formatter_path(project_root)) == 1 then
             on_dir(project_root)
           end
         end,

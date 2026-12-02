@@ -5,14 +5,7 @@ return {
     {
       "<leader>cf",
       function()
-        local format_options = { async = true, lsp_format = "fallback" }
-        if vim.bo.filetype == "lean" then
-          format_options.lsp_format = "prefer"
-          format_options.filter = function(client)
-            return client.name == "lean-fmt"
-          end
-        end
-        require("conform").format(format_options)
+        require("conform").format({ async = true })
       end,
       desc = "Format the current buffer",
     },
@@ -23,12 +16,18 @@ return {
     conform.setup({
       formatters_by_ft = {
         ["*"] = { "treefmt" },
-        lean = { "treefmt" },
+        lean = {
+          lsp_format = "prefer",
+          filter = function(client)
+            return client.name == "lean-fmt"
+          end,
+        },
       },
+      default_format_opts = { lsp_format = "fallback" },
       formatters = {
         treefmt = {
           args = { "--no-cache", "$FILENAME" },
-          cwd = require("conform.util").root_file({ ".git/config" }),
+          cwd = require("conform.util").root_file(".git"),
           require_cwd = true,
           stdin = false,
           condition = function(_, ctx)
@@ -41,14 +40,7 @@ return {
         if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
           return
         end
-        local format_options = { lsp_format = "fallback", timeout_ms = 60000 }
-        if vim.bo[bufnr].filetype == "lean" then
-          format_options.lsp_format = "prefer"
-          format_options.filter = function(client)
-            return client.name == "lean-fmt"
-          end
-        end
-        return format_options
+        return { timeout_ms = 60000 }
       end,
     })
 

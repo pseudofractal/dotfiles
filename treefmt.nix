@@ -6,7 +6,8 @@
     ' "$@"
   '';
 in {
-  projectRootFile = ".git/config";
+  # Let treefmt find the Git worktree root.
+  projectRootFile = null;
   settings.excludes = [
     "secrets.yaml"
     "templates/**"
