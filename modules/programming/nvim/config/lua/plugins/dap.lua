@@ -28,6 +28,7 @@ return {
       local dap = require("dap")
       local julia_dap = require("nvim-dap-julia")
       local julia_projects = require("config.julia-projects")
+      local project = require("config.project")
 
       dap.adapters.julia = function(callback, config)
         local context = julia_projects.for_buffer(0, config.project)
@@ -97,9 +98,10 @@ return {
           type = "codelldb",
           request = "launch",
           program = function()
-            return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/target/debug/", "file")
+            local debug_directory = vim.fs.joinpath(project.root(), "target", "debug")
+            return vim.fn.input("Path to executable: ", debug_directory .. "/", "file")
           end,
-          cwd = "${workspaceFolder}",
+          cwd = project.root,
           stopOnEntry = false,
         },
       }
@@ -127,7 +129,7 @@ return {
             request = "launch",
             name = "Launch file",
             program = "${file}",
-            cwd = "${workspaceFolder}",
+            cwd = project.root,
             sourceMaps = true,
             skipFiles = { "<node_internals>/**" },
           },
@@ -136,7 +138,7 @@ return {
             request = "attach",
             name = "Attach to process",
             processId = require("dap.utils").pick_process,
-            cwd = "${workspaceFolder}",
+            cwd = project.root,
             sourceMaps = true,
           },
           {
@@ -146,7 +148,7 @@ return {
             url = function()
               return vim.fn.input("URL: ", "http://localhost:5173/")
             end,
-            webRoot = "${workspaceFolder}",
+            webRoot = project.root,
           },
         }
       end

@@ -1,3 +1,11 @@
+local project = require("config.project")
+
+local function project_picker(source)
+  return function()
+    Snacks.picker.pick(source, { cwd = project.root() })
+  end
+end
+
 return {
   "folke/snacks.nvim",
   priority = 1000,
@@ -84,10 +92,8 @@ return {
   keys = {
     {
       "<leader>fa",
-      function()
-        Snacks.picker.smart()
-      end,
-      desc = "All fuzzy finders",
+      project_picker("smart"),
+      desc = "Find files, buffers, and recent files",
     },
     {
       "<leader>fl",
@@ -98,9 +104,7 @@ return {
     },
     {
       "<leader>ff",
-      function()
-        Snacks.picker.files()
-      end,
+      project_picker("files"),
       desc = "Find files in project",
     },
     {
@@ -115,7 +119,7 @@ return {
       function()
         Snacks.picker.files({ cwd = "~/" })
       end,
-      desc = "Find file in entire system",
+      desc = "Find files in home",
     },
     {
       "<leader>fG",
@@ -143,41 +147,34 @@ return {
       function()
         Snacks.picker.grep_buffers()
       end,
-      desc = "Search current buffer",
+      desc = "Search open buffers",
     },
     {
       "<leader>fg",
-      function()
-        Snacks.picker.grep()
-      end,
+      project_picker("grep"),
       desc = "Search project with grep",
     },
     {
       "<leader>gb",
-      function()
-        Snacks.picker.git_branches()
-      end,
+      project_picker("git_branches"),
       desc = "Git branches",
     },
     {
       "<leader>gl",
-      function()
-        Snacks.picker.git_log()
-      end,
+      project_picker("git_log"),
       desc = "Git log",
     },
     {
       "<leader>gS",
-      function()
-        Snacks.picker.git_status()
-      end,
+      project_picker("git_status"),
       desc = "Git status",
     },
     { "<leader>un", "<cmd>Noice<cr>", desc = "Notification history" },
     {
       "<leader>wt",
       function()
-        Snacks.terminal()
+        local terminal = vim.b.snacks_terminal
+        Snacks.terminal(nil, { cwd = terminal and terminal.cwd or project.root() })
       end,
       desc = "Toggle terminal",
     },

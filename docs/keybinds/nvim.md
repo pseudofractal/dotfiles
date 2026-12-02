@@ -28,15 +28,18 @@ Leader is `space`. Uppercase means `shift` plus the key (`dB` is
 
 - `ff` files in project
 - `fg` grep project
-- `fb` grep current buffer
+- `fb` grep open buffers
 - `fl` resume last search
-- `fa` all pickers
+- `fa` find files, open buffers, and recent files
 - `fo` recently opened files
 - `fF` files from home
 - `fG` files from GitHub projects
 - `fh` help pages
 - `fk` keymaps
 - `fr` find and replace across the project (grug-far)
+
+Project search, Git, terminal, and test actions use the active file to find
+the project. Switching buffers keeps the session's working directory.
 
 ## Git and goto (`g`)
 
@@ -183,7 +186,7 @@ have Vitest configured.
 - `w` plus arrow keys does the same
 - `ws` split below, `wv` split right
 - `wo` keep only this window, `wc` close current window
-- `wt` toggle terminal
+- `wt` toggle the terminal for the active project
 - `wn` new buffer, `wp` pin buffer, `wd` close unpinned buffers
 - `shift-tab` previous buffer
 
@@ -207,7 +210,7 @@ have Vitest configured.
 - `ctrl-a` select all
 - `n` and `N` next and previous search match
 - `]]` and `[[` next and previous reference
-- `?` buffer-local keymap popup
+- `space ?` buffer-local keymap popup
 
 ## Snippets
 
@@ -217,9 +220,8 @@ have Vitest configured.
 In insert mode with completions open: `tab` accepts, `up` and
 `down` cycle, `ctrl-space` opens the menu, `ctrl-l` jumps the
 snippet forward, `enter` does nothing to completions. In insert mode, `alt-l`
-accepts the local AI inline ghost text when the model server is enabled. In any
-mode, it applies a visible Copilot next-edit suggestion immediately without
-first moving the cursor to the suggested edit.
+accepts a visible completion or Copilot inline suggestion. In normal, insert,
+and visual mode, it can also apply a visible Copilot next-edit suggestion.
 `:Sidekick nes update` requests a suggestion, `:Sidekick nes clear`
 dismisses it, and `:Sidekick nes toggle` turns NES on or off.
 

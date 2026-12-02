@@ -23,7 +23,7 @@ return {
     {
       "<leader>ta",
       function()
-        require("neotest").run.run(vim.fn.getcwd())
+        require("neotest").run.run(require("config.project").root())
       end,
       desc = "Test: Run All",
     },
