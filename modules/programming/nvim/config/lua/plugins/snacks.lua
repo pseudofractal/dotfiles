@@ -41,7 +41,8 @@ return {
         },
       },
       sections = {
-        { section = "header" },
+        -- Center the dots over the visible labels and shortcuts.
+        { section = "header", indent = 4 },
         { section = "keys", gap = 1, padding = 1 },
         { section = "startup" },
       },
