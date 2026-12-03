@@ -4,6 +4,17 @@ return {
     dependencies = { "copilotlsp-nvim/copilot-lsp" },
     cmd = "Copilot",
     event = "InsertEnter",
+    keys = {
+      {
+        "<leader>ai",
+        function()
+          require("copilot.suggestion").toggle_auto_trigger()
+          local state = vim.b.copilot_suggestion_auto_trigger and "on" or "off"
+          vim.notify("Automatic Copilot completions " .. state .. " for this buffer")
+        end,
+        desc = "Toggle automatic Copilot completions for this buffer",
+      },
+    },
     config = function()
       require("copilot").setup({
         suggestion = {
@@ -60,7 +71,7 @@ return {
         function()
           require("config.sidekick-project").run("toggle", { name = "copilot", focus = true })
         end,
-        desc = "Sidekick: Toggle Copilot",
+        desc = "Sidekick: Toggle Copilot CLI",
       },
       {
         "<leader>as",

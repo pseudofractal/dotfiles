@@ -3,9 +3,10 @@
 Leader is `space`. Uppercase means `shift` plus the key (`dB` is
 `space`, then `shift-b`).
 
-## AI CLI (`a`)
+## AI (`a`)
 
-- `aa` toggle the AI CLI, `ac` toggle Copilot, `as` select a CLI
+- `aa` toggle the AI CLI, `ac` toggle the Copilot CLI, `as` select a CLI
+- `ai` toggle automatic Copilot inline completions for the current buffer
 - `at` send context at the cursor or the current selection, `af` send the
   file, `av` send the visual selection, `ap` select a prompt
 
