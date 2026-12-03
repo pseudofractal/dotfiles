@@ -6,7 +6,7 @@ return {
       "<leader>fr",
       function()
         local root = require("config.project").root()
-        require("grug-far").open({ windowCreationCommand = "vsplit | lcd " .. vim.fn.fnameescape(root) })
+        require("config.grug-project").open(root)
       end,
       desc = "Find and replace",
     },

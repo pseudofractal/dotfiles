@@ -23,7 +23,14 @@ return {
     {
       "<leader>ta",
       function()
-        require("neotest").run.run(require("config.project").root())
+        local filename = vim.api.nvim_buf_get_name(0)
+        local path = vim.bo.buftype == "" and filename ~= "" and filename or vim.fn.getcwd()
+        local root = require("neotest-vitest").root(path)
+        if not root then
+          vim.notify("No Vitest package found for this buffer", vim.log.levels.WARN)
+          return
+        end
+        require("neotest").run.run(root)
       end,
       desc = "Test: Run All",
     },

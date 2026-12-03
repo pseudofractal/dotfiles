@@ -30,6 +30,8 @@ return {
       local julia_projects = require("config.julia-projects")
       local project = require("config.project")
 
+      dap.providers.configs["dap.launch.json"] = require("config.dap-project").configurations
+
       dap.adapters.julia = function(callback, config)
         local context = julia_projects.for_buffer(0, config.project)
         local julia = julia_projects.executable()

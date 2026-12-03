@@ -3,6 +3,14 @@
 Leader is `space`. Uppercase means `shift` plus the key (`dB` is
 `space`, then `shift-b`).
 
+## AI CLI (`a`)
+
+- `aa` toggle the AI CLI, `ac` toggle Copilot, `as` select a CLI
+- `at` send context at the cursor or the current selection, `af` send the
+  file, `av` send the visual selection, `ap` select a prompt
+
+Each project gets its own CLI session.
+
 ## Code (`c`)
 
 - `cr` rename symbol, previewed live
@@ -23,6 +31,8 @@ Leader is `space`. Uppercase means `shift` plus the key (`dB` is
 - `dl` location list (Trouble)
 - `dq` quickfix list (Trouble)
 - `F5` continue, `F10` step over, `F11` step into, `F12` step out
+- The debugger offers launch configurations from the active file's nearest
+  `.vscode/launch.json`.
 
 ## Find (`f`)
 
@@ -36,7 +46,8 @@ Leader is `space`. Uppercase means `shift` plus the key (`dB` is
 - `fG` files from GitHub projects
 - `fh` help pages
 - `fk` keymaps
-- `fr` find and replace across the project (grug-far)
+- `fr` find and replace across the active file's project. The search
+  stays in that project as you switch windows unless you edit Paths.
 
 Project search, Git, terminal, and test actions use the active file to find
 the project. Switching buffers keeps the session's working directory.
@@ -169,7 +180,7 @@ Neotest, currently with the Vitest adapter. Only works in projects that
 have Vitest configured.
 
 - `tt` run the test nearest the cursor, `tf` run the file, `ta` run the
-  whole project
+  active file's Vitest package
 - `ts` toggle the summary panel, `to` show output for a test, `tO`
   toggle the output panel
 - `td` debug the nearest test through DAP, `tS` stop the run

@@ -51,28 +51,28 @@ return {
       {
         "<leader>aa",
         function()
-          require("sidekick.cli").toggle()
+          require("config.sidekick-project").run("toggle")
         end,
         desc = "Sidekick: Toggle AI CLI",
       },
       {
         "<leader>ac",
         function()
-          require("sidekick.cli").toggle({ name = "copilot", focus = true })
+          require("config.sidekick-project").run("toggle", { name = "copilot", focus = true })
         end,
         desc = "Sidekick: Toggle Copilot",
       },
       {
         "<leader>as",
         function()
-          require("sidekick.cli").select()
+          require("config.sidekick-project").run("select")
         end,
         desc = "Sidekick: Select AI CLI",
       },
       {
         "<leader>at",
         function()
-          require("sidekick.cli").send({ msg = "{this}" })
+          require("config.sidekick-project").run("send", { msg = "{this}" })
         end,
         mode = { "n", "x" },
         desc = "Sidekick: Send This",
@@ -80,14 +80,14 @@ return {
       {
         "<leader>af",
         function()
-          require("sidekick.cli").send({ msg = "{file}" })
+          require("config.sidekick-project").run("send", { msg = "{file}" })
         end,
         desc = "Sidekick: Send File",
       },
       {
         "<leader>av",
         function()
-          require("sidekick.cli").send({ msg = "{selection}" })
+          require("config.sidekick-project").run("send", { msg = "{selection}" })
         end,
         mode = { "x" },
         desc = "Sidekick: Send Selection",
@@ -95,7 +95,7 @@ return {
       {
         "<leader>ap",
         function()
-          require("sidekick.cli").prompt()
+          require("config.sidekick-project").run("prompt")
         end,
         mode = { "n", "x" },
         desc = "Sidekick: Select Prompt",
