@@ -39,7 +39,8 @@ end
 
 local function typescript_root_dir(use_native)
   return function(bufnr, on_dir)
-    local package_root = vim.fs.root(bufnr, { "tsconfig.json", "jsconfig.json", "package.json", ".git" })
+    local manifest_root = vim.fs.root(bufnr, "package.json")
+    local package_root = vim.fs.root(bufnr, { { "tsconfig.json", "jsconfig.json", "package.json", ".git" } })
     local workspace_root = vim.fs.root(
       bufnr,
       { "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock", ".git" }
@@ -48,12 +49,14 @@ local function typescript_root_dir(use_native)
       return
     end
 
-    local compiler_root = workspace_root
-    if package_root and vim.fn.executable(project_tsc(workspace_root)) ~= 1 then
-      compiler_root = package_root
+    local compiler_root = package_root or workspace_root
+    for _, root in ipairs({ manifest_root or compiler_root, compiler_root, workspace_root }) do
+      if vim.fn.executable(project_tsc(root)) == 1 then
+        compiler_root = root
+        break
+      end
     end
 
-    -- Both servers check the same compiler, even when ts_ls attaches to an individual package.
     local filename = vim.api.nvim_buf_get_name(bufnr)
     check_native_typescript(project_tsc(compiler_root), function(native)
       if native ~= use_native or not vim.api.nvim_buf_is_valid(bufnr) then
@@ -64,9 +67,24 @@ local function typescript_root_dir(use_native)
       end
 
       vim.b[bufnr].typescript_server = native and "tsc" or "ts_ls"
-      on_dir(native and compiler_root or package_root or workspace_root)
+      on_dir(native and compiler_root or manifest_root or package_root or workspace_root)
     end)
   end
+end
+
+local function is_typescript_import_action(action, server_name)
+  if server_name == "ts_ls" then
+    local command = action.command
+    return type(command) == "table"
+      and command.command == "_typescript.applyCodeActionCommand"
+      and vim.tbl_get(command, "arguments", 1, "action", "fixName") == "import"
+  end
+
+  -- The native server returns generic quickfixes without a fix ID.
+  local title = action.title
+  return vim.startswith(title, "Add import from ")
+    or vim.startswith(title, "Update import from ")
+    or title:match([=[^Import ['"].+['"] from ['"]]=]) ~= nil
 end
 
 local function on_lsp_attach(event)
@@ -152,16 +170,12 @@ local function on_lsp_attach(event)
     end, "Organize Imports")
 
     map_lsp_key("<leader>Lwa", function()
-      local line = vim.api.nvim_win_get_cursor(0)[1] - 1
-      local diagnostics = {}
-      for _, diagnostic in ipairs(vim.diagnostic.get(0, { lnum = line })) do
-        if diagnostic.user_data and diagnostic.user_data.lsp then
-          diagnostics[#diagnostics + 1] = diagnostic.user_data.lsp
-        end
-      end
       vim.lsp.buf.code_action({
         apply = true,
-        context = { only = { "quickfix" }, diagnostics = diagnostics },
+        context = { only = { "quickfix" } },
+        filter = function(action, client_id)
+          return client.id == client_id and is_typescript_import_action(action, client.name)
+        end,
       })
     end, "Add Missing Import")
   end
