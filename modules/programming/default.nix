@@ -31,7 +31,17 @@ in {
         ${lib.getExe pkgs.julia} \
           --startup-file=no \
           --project="$jetls_project" \
-          -e 'using Pkg; Pkg.Apps.add(; url="https://github.com/aviatesk/JETLS.jl", rev="release")' \
+          -e '
+            using Pkg
+
+            url = "https://github.com/aviatesk/JETLS.jl"
+            Pkg.Apps.with_apps_lock() do
+              # Pkg shares this bare clone with vendored dependencies. An index
+              # left by one of their checkouts can break the next release checkout.
+              rm(joinpath(Pkg.Types.add_repo_cache_path(url), "index"); force=true)
+              Pkg.Apps.add(; url, rev="release")
+            end
+          ' \
           2>&1
       ); then
         echo "warning: failed to update JETLS; keeping the existing installation" >&2
