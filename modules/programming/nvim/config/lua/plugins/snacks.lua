@@ -156,17 +156,29 @@ return {
       desc = "Search project with grep",
     },
     {
-      "<leader>gb",
+      "<leader>Gb",
       project_picker("git_branches"),
       desc = "Git branches",
     },
     {
-      "<leader>gl",
+      "<leader>Gg",
+      function()
+        local root = vim.fn.system({ "git", "-C", project.root(), "rev-parse", "--show-toplevel" })
+        if vim.v.shell_error ~= 0 then
+          vim.notify("No Git repository found", vim.log.levels.WARN)
+          return
+        end
+        Snacks.lazygit({ cwd = root:gsub("\n$", "") })
+      end,
+      desc = "Open Lazygit",
+    },
+    {
+      "<leader>Gl",
       project_picker("git_log"),
       desc = "Git log",
     },
     {
-      "<leader>gS",
+      "<leader>GS",
       project_picker("git_status"),
       desc = "Git status",
     },

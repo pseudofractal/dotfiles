@@ -53,22 +53,26 @@ Each project gets its own CLI session.
 Project search, Git, terminal, and test actions use the active file to find
 the project. Switching buffers keeps the session's working directory.
 
-## Git and goto (`g`)
+## Goto (`g`)
 
-- `gb` branches
-- `gl` commit log
-- `gS` working tree status
 - `gd` goto definition
 - `gD` goto declaration
 - `gr` goto references
 - `gi` goto implementation
 - `gy` goto type definition
-- `ghs` stage hunk, `ghr` reset hunk (works on visual selections too)
-- `ghS` stage buffer, `ghu` undo stage hunk, `ghR` reset buffer
-- `ghp` preview hunk, `ghb` blame line, `ghd` diff this
-- `]h` next hunk, `[h` previous hunk
 
-Use `space gd` and `space gD` in buffers with an LSP running.
+These mappings are available in buffers with an LSP running.
+
+## Git (`G`)
+
+- `Gg` open Lazygit for the active file's repository
+- `Gb` branches
+- `Gl` commit log
+- `GS` working tree status
+- `Ghs` stage or unstage hunk, `Ghr` reset hunk (works on visual selections too)
+- `GhS` stage buffer, `GhR` reset buffer
+- `Ghp` preview hunk, `Ghb` blame line, `Ghd` diff this
+- `]h` next hunk, `[h` previous hunk
 
 ## Languages (`L`)
 

@@ -83,6 +83,7 @@ in {
       gnumake
       go
       imagemagick
+      lazygit
       nodejs
       python3
       ripgrep
