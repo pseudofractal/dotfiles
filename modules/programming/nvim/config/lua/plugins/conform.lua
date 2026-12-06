@@ -24,7 +24,8 @@ return {
       formatters_by_ft = {
         ["*"] = { "treefmt" },
         lean = {
-          lsp_format = "prefer",
+          "treefmt",
+          lsp_format = "first",
           filter = function(client)
             return client.name == "lean-fmt"
           end,
@@ -34,8 +35,11 @@ return {
       formatters = {
         treefmt = {
           args = { "--no-cache", "$FILENAME" },
-          cwd = require("conform.util").root_file(".git"),
-          require_cwd = true,
+          cwd = function(_, ctx)
+            return vim.fs.root(ctx.filename, { ".git", "treefmt.toml", ".treefmt.toml" })
+              or vim.fs.dirname(ctx.filename)
+          end,
+          require_cwd = false,
           stdin = false,
         },
       },

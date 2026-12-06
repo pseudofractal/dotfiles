@@ -2,9 +2,12 @@
   lib,
   pkgs,
   inputs,
+  isAndroid,
   ...
 }: let
+  fmtLib = import ../../formatters/lib.nix {inherit lib pkgs;};
   treefmtEval = inputs.treefmt-nix.lib.evalModule pkgs ../../treefmt.nix;
+  smartTreefmt = fmtLib.mkSmartTreefmt treefmtEval.config.build.configFile;
   runicfmt = pkgs.writeShellScriptBin "runicfmt" ''
     exec ${pkgs.julia}/bin/julia --project="~/.julia/environments/apps/Runic" -e '
       using Runic
@@ -84,15 +87,19 @@ in {
     ./zed.nix
     # keep-sorted end
   ];
-  home.packages = with pkgs; [
-    # keep-sorted start
-    (lib.lowPrio jupyter)
-    devenv
-    elan
-    jetls
-    numbat
-    runicfmt
-    treefmtEval.config.build.wrapper
-    # keep-sorted end
-  ];
+  home.packages = with pkgs;
+    [
+      # keep-sorted start
+      (lib.lowPrio jupyter)
+      devenv
+      elan
+      jetls
+      numbat
+      runicfmt
+      smartTreefmt
+      # keep-sorted end
+    ]
+    ++ lib.optionals (!isAndroid) [
+      fmtLib.leanFmtLsp
+    ];
 }

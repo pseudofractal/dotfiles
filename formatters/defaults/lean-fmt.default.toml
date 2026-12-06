@@ -1,0 +1,5 @@
+[format]
+line-width = 100
+
+[lint]
+select = ["default"]

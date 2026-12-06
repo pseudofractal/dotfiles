@@ -4,7 +4,9 @@
   inputs,
   ...
 }: let
+  fmtLib = import ../../formatters/lib.nix {inherit lib pkgs;};
   treefmtEval = inputs.treefmt-nix.lib.evalModule pkgs ../../treefmt.nix;
+  smartTreefmt = fmtLib.mkSmartTreefmt treefmtEval.config.build.configFile;
   extensions = [
     # keep-sorted start
     "astro"
@@ -40,7 +42,7 @@
 
   treefmtStdin = pkgs.writeShellApplication {
     name = "treefmt-stdin";
-    runtimeInputs = with pkgs; [coreutils treefmtEval.config.build.wrapper];
+    runtimeInputs = with pkgs; [coreutils smartTreefmt];
     text = ''
       buffer_path="''${1:?buffer path is required}"
       if [ "''${buffer_path##*/}" = "secrets.yaml" ]; then
@@ -57,8 +59,7 @@
       done
 
       if [ ! -e "$root/.git" ]; then
-        cat
-        exit 0
+        root="$buffer_dir"
       fi
 
       filename="''${buffer_path##*/}"
