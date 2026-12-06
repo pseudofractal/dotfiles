@@ -5,15 +5,15 @@
 
   rawPins = [
     {
-      title = "WhatsApp";
-      url = "https://web.whatsapp.com/";
+      title = "Claude";
+      url = "https://claude.ai/";
       workspace = spaceId "General";
       position = 1000;
       isEssential = true;
     }
     {
-      title = "ChatGPT";
-      url = "https://chat.openai.com/";
+      title = "Gemini";
+      url = "https://gemini.google.com/u/2/app";
       workspace = spaceId "General";
       position = 2000;
       isEssential = true;
