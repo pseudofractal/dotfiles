@@ -8,6 +8,7 @@
     ./ferdium.nix
     ./gimp-inkscape.nix
     ./google-chrome.nix
+    ./gtk.nix
     ./ime.nix
     ./kitty.nix
     ./nixgl.nix
