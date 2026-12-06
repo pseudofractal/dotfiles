@@ -108,11 +108,18 @@ in {
           xcursor-theme = "elementary";
           xcursor-size = 25;
         };
+
+        environment = {
+          NIXOS_OZONE_WL = "1";
+        };
       }
       // (import ./rules.nix {
         inherit lib pkgs;
       });
   };
+
+  home.sessionVariables.NIXOS_OZONE_WL = "1";
+  systemd.user.sessionVariables.NIXOS_OZONE_WL = "1";
 
   xdg.portal = {
     extraPortals = with pkgs; [
