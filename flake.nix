@@ -58,7 +58,7 @@
     };
     # Pinned to the release that matches the Android APK.
     nectarlink = {
-      url = "github:thtbee/nectarlink/v0.1.6-nightly.14";
+      url = "github:thtbee/nectarlink/v0.1.7-nightly.3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     zen-browser = {
@@ -199,6 +199,8 @@
       modules = [./hosts/arch/system.nix];
       overlays = [inputs.niri-nix.overlays.niri-nix];
       specialArgs = {inherit inputs;};
+      # Allow nixpkgs 27.05 until upstream system-manager adds it to supportedReleases.
+      allowUnsupportedNixpkgs = true;
     };
 
     nixOnDroidConfigurations."koch" = mkDroid {
