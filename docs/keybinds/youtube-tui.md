@@ -6,25 +6,25 @@ bindings remain available.
 
 ## Navigation and commands
 
-| Action | Keys |
-| --- | --- |
-| Move up / down | `k` / `j`, `Up` / `Down` |
-| Move left / right | `h` / `l`, `Left` / `Right` |
-| Select | `Enter` |
-| Go back / deselect | `Backspace` / `Esc` |
-| Exit | `q` |
-| Reload | `F5`, `r` |
-| Start command capture | `:` |
+| Action                | Keys                        |
+| --------------------- | --------------------------- |
+| Move up / down        | `k` / `j`, `Up` / `Down`    |
+| Move left / right     | `h` / `l`, `Left` / `Right` |
+| Select                | `Enter`                     |
+| Go back / deselect    | `Backspace` / `Esc`         |
+| Exit                  | `q`                         |
+| Reload                | `F5`, `r`                   |
+| Start command capture | `:`                         |
 
 ## Playback and links
 
 Global bindings work across pages:
 
-| Action | Keys |
-| --- | --- |
-| Toggle mpv pause | `Space` |
-| Copy current URL | `y` |
-| Open current URL in browser | `f` |
+| Action                                 | Keys             |
+| -------------------------------------- | ---------------- |
+| Toggle mpv pause                       | `Space`          |
+| Copy current URL                       | `y`              |
+| Open current URL in browser            | `f`              |
 | Rewind / fast-forward mpv by 5 seconds | `Left` / `Right` |
 
 On result and video-list pages, `p` plays the selected item in mpv. `a` starts

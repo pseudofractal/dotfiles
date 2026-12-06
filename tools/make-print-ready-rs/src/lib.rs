@@ -3,7 +3,7 @@ use std::collections::VecDeque;
 use std::env;
 use std::fs;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use catppuccin::{Flavor, PALETTE};
 use fast_srgb8::srgb8_to_f32;
 use image::GrayImage;

@@ -3,8 +3,8 @@
 The desktop Discord client's push-to-talk shortcut is configured in
 `modules/graphical/discord.nix`.
 
-| Action | Keys |
-| --- | --- |
+| Action       | Keys |
+| ------------ | ---- |
 | Push to talk | `F8` |
 
 Push to talk is disabled by default in the seeded config; enable it in Discord's

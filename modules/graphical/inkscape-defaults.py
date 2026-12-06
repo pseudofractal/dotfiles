@@ -46,7 +46,9 @@ def set_palette(parent: ET.Element, group_id: str) -> None:
 
 def apply_preferences(preferences: Path) -> None:
     if preferences.exists():
-        backup = preferences.with_name("preferences.xml.before-dotfiles-catppuccin-defaults")
+        backup = preferences.with_name(
+            "preferences.xml.before-dotfiles-catppuccin-defaults"
+        )
         if not backup.exists():
             shutil.copy2(preferences, backup)
         parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))

@@ -5,14 +5,19 @@ LRCLIB = "https://lrclib.net/api/search"
 
 
 def norm(s):
-    return "".join(ch for ch in (s or "") if ch.isalnum() or "\u4e00" <= ch <= "\u9fff").lower()
+    return "".join(
+        ch for ch in (s or "") if ch.isalnum() or "\u4e00" <= ch <= "\u9fff"
+    ).lower()
 
 
 def http_get(url):
-    req = urllib.request.Request(url, headers={
-        "User-Agent": "lyrics-plugin/1.0",
-        "Accept": "application/json",
-    })
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "lyrics-plugin/1.0",
+            "Accept": "application/json",
+        },
+    )
     with urllib.request.urlopen(req, timeout=15) as r:
         return r.read().decode("utf-8", "ignore")
 
@@ -28,7 +33,12 @@ def main():
             artist = lines[1] if len(lines) > 1 else ""
             album = lines[2] if len(lines) > 2 else ""
         except Exception as e:
-            out = {"type": "none", "lines": [], "lrc": "", "diag": [f"query_file_read_err={e!r}"]}
+            out = {
+                "type": "none",
+                "lines": [],
+                "lrc": "",
+                "diag": [f"query_file_read_err={e!r}"],
+            }
             print(json.dumps(out, ensure_ascii=False))
             return
     else:
@@ -36,7 +46,9 @@ def main():
 
     out = {"type": "none", "lines": [], "lrc": "", "diag": []}
     try:
-        q = urllib.parse.urlencode({"track_name": title, "artist_name": artist or title})
+        q = urllib.parse.urlencode(
+            {"track_name": title, "artist_name": artist or title}
+        )
         s = json.loads(http_get(LRCLIB + "?" + q))
         if not s:
             out["diag"].append("lrclib: no results")
@@ -70,7 +82,9 @@ def main():
             return
         out["lrc"] = lrc
         out["type"] = "lrc"
-        out["diag"].append(f"lrclib: {best.get('trackName')} / {best.get('artistName')} synced={bool(best.get('syncedLyrics'))}")
+        out["diag"].append(
+            f"lrclib: {best.get('trackName')} / {best.get('artistName')} synced={bool(best.get('syncedLyrics'))}"
+        )
         print(json.dumps(out, ensure_ascii=False))
     except Exception as e:
         out["diag"].append(f"lrclib ERR: {e!r}")

@@ -4,9 +4,13 @@
   "title": "Presentations",
   "version": "0.0.0",
   "description": "Pick a PDF and start a presentation",
-  "categories": ["Productivity"],
+  "categories": [
+    "Productivity"
+  ],
   "license": "MIT",
-  "platforms": ["Linux"],
+  "platforms": [
+    "Linux"
+  ],
   "author": "pseudofractal",
   "icon": "extension_icon.svg",
   "commands": [

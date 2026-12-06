@@ -4,14 +4,16 @@
 # writes JSON: {"type":"krc","lines":[{"time":ms,"text":"...","chars":[ms,...]}]}
 import sys, json, base64, zlib, re
 
+
 def find_zlib(buf):
     for i in range(len(buf) - 1):
-        if buf[i] == 0x78 and buf[i + 1] in (0x01, 0x9c, 0xda):
+        if buf[i] == 0x78 and buf[i + 1] in (0x01, 0x9C, 0xDA):
             try:
                 return zlib.decompress(buf[i:])
             except Exception:
                 continue
     return None
+
 
 def decode_krc(raw):
     if isinstance(raw, str) and re.search(r"^\[\d+,\d+\]", raw, re.MULTILINE):
@@ -34,9 +36,11 @@ def decode_krc(raw):
     except Exception:
         return dec.decode("utf-8", "ignore")
 
+
 LINE_RE = re.compile(r"^\[(\d+),(\d+)\](.*)$")
 PREFIX_SYL_RE = re.compile(r"(?:<|\()(\d+),(\d+)(?:,\d+)?(?:>|\))([^<(]*)")
 SUFFIX_SYL_RE = re.compile(r"(.*?)<(\d+),(\d+)(?:,\d+)?>")
+
 
 def parse_krc(text):
     out = []
@@ -51,16 +55,20 @@ def parse_krc(text):
         # `word<offset,duration>` variants of its word-synced format.
         prefixed = PREFIX_SYL_RE.findall(body) if re.match(r"^[<(]\d+,", body) else []
         if prefixed:
-            syl = [(word, int(offset), int(duration))
-                   for offset, duration, word in prefixed]
+            syl = [
+                (word, int(offset), int(duration))
+                for offset, duration, word in prefixed
+            ]
         else:
-            syl = [(word, int(offset), int(duration))
-                   for word, offset, duration in SUFFIX_SYL_RE.findall(body)]
+            syl = [
+                (word, int(offset), int(duration))
+                for word, offset, duration in SUFFIX_SYL_RE.findall(body)
+            ]
         if not syl and body.strip() != "":
             syl = [(body, 0, dur)]
         chars = []
         full = ""
-        for (word, so, sd) in syl:
+        for word, so, sd in syl:
             n = len(word)
             if n == 0:
                 continue
@@ -70,6 +78,7 @@ def parse_krc(text):
         if full.strip() != "":
             out.append({"time": start, "duration": dur, "text": full, "chars": chars})
     return out
+
 
 def main():
     if len(sys.argv) < 2:
@@ -86,6 +95,7 @@ def main():
         print(json.dumps({"type": "none"}))
         return
     print(json.dumps({"type": "krc", "lines": parse_krc(text)}, ensure_ascii=False))
+
 
 if __name__ == "__main__":
     main()

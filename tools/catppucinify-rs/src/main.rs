@@ -1,8 +1,8 @@
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use catppuccin::{Flavor, PALETTE};
 use clap::{Parser, ValueEnum};
 use image::codecs::png::PngEncoder;
-use image::imageops::{FilterType, resize};
+use image::imageops::{resize, FilterType};
 use image::{ColorType, ImageEncoder, RgbaImage};
 use palette::{IntoColor, Oklab, Srgb};
 use std::collections::HashMap;
