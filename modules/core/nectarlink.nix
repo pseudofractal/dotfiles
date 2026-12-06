@@ -12,6 +12,10 @@
     # constructed. Upstream sets it afterwards, so the surface gets an empty
     # app-id and Noctalia's taskbar can't find nectarlink.desktop.
     patches = (old.patches or []) ++ [./nectarlink-app-id.patch];
+    # nixpkgs' cargoSetupHook exports AWS_LC_SYS_USE_SYSTEM=1; newer nightlies
+    # pull in aws-lc-sys, which needs aws-lc in buildInputs so pkg-config
+    # resolves its headers instead of failing against OpenSSL.
+    buildInputs = (old.buildInputs or []) ++ [pkgs.aws-lc];
     # wrapQtAppsHook rewrites RUNPATH during fixup, dropping the FFmpeg path
     # from preFixup. Add it back after the wrapper exists. FFmpeg 9 is what
     # the C++ HEVC encoder was compiled against; FFmpeg 8 is the newest ABI
