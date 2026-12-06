@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -50,7 +51,7 @@ in {
     };
     programs.antigravity-cli = {
       enable = true;
-      package = pkgs.antigravity-cli;
+      package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli;
       context.AGENTS = cfg.instructions;
       skills = cfg.skills;
       enableMcpIntegration = true;

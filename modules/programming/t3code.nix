@@ -42,7 +42,7 @@
         mkdir -p "$GEMINI_HOME/config"
         ln -sfn "$HOME/.gemini/config/mcp_config.json" "$GEMINI_HOME/config/mcp_config.json"
       fi
-      exec ${lib.getExe pkgs.antigravity-cli} "$@"
+      exec ${lib.getExe config.programs.antigravity-cli.package} "$@"
     '';
   };
 in {
