@@ -27,7 +27,7 @@ The index combines two sources:
 - the generated Niri configuration (`~/.config/niri/config.kdl`), so every
   compositor binding is present;
 - the Markdown files in this directory, which cover Neovim, kitty, yazi, aerc,
-  nchat, Concord, Sioyek, youtube-tui, and Discord.
+  nchat, Sioyek, youtube-tui, and Discord.
 
 Niri bindings are declared in `modules/desktop/niri/binds.nix`; the browser
 reads them from the generated config, so add the

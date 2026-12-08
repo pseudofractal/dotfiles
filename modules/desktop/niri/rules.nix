@@ -92,7 +92,6 @@ in {
       "nchat"
       "nvim"
       "sioyek"
-      "concord"
       "discord"
       "Discord"
       "^libreoffice-.*$"
@@ -173,7 +172,7 @@ in {
       ])
     (onWorkspace ["sioyek" "nvim" "papyri" "com.t3tools.T3Code"] "Work")
     (onWorkspace ["zen" "yazi" "kitty"] "Utilities")
-    (onWorkspace ["ferdium" "nchat" "discord" "Discord" "concord" "YouTube Music Desktop App"] "Entertainment")
+    (onWorkspace ["ferdium" "nchat" "discord" "Discord" "YouTube Music Desktop App"] "Entertainment")
     (rule
       [
         (match {app-id = "Ds9.tcl";})

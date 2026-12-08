@@ -27,7 +27,6 @@ from pathlib import Path
 
 DOC_APP_NAMES = {
     "aerc": "Aerc",
-    "concord": "Concord",
     "discord": "Discord",
     "kitty": "Kitty",
     "nchat": "Nchat",
