@@ -269,6 +269,26 @@ Wayland), floats it, and pins it to top-center. On the 1920x1200 output that is
 `x=760 y=8`; Niri measures from the work area, so it lands 8px below the 40px
 Noctalia bar.
 
+## Noctalia plugin
+
+The community plugin `vladikchi/nectarlink` is enabled in
+`modules/desktop/noctalia/plugins/plugins.toml`, and its `phone` widget sits
+after the profile picture in the center of the bar (`bar.toml`). It talks to
+the desktop's local API (level 2, which the fork keeps unchanged) using
+`~/.local/share/Nectarlink/api-token.json`.
+
+- Its Files tile runs `python3 -IB pick_files.py`, which asks the FileChooser
+  portal for files through libportal. The portal's FileChooser is
+  termfilechooser, so the picker is yazi in kitty. The profile's `python3`
+  has no PyGObject, so `modules/desktop/noctalia/default.nix` puts a
+  `python3` with PyGObject and the `Xdp-1.0` typelib first on Noctalia's
+  PATH.
+- Noctalia only unpacks a newly enabled plugin after it sees it enabled, so
+  on a fresh setup the widget may be "unrecognized" until Noctalia restarts
+  once more.
+- Ignore the plugin's "Linux packages" button: it links to upstream builds,
+  not the fork Nix builds here.
+
 ## Nix package notes
 
 The flake input is pinned to the tag in `flake.nix`; the nightly updater
