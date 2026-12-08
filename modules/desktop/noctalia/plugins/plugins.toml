@@ -6,6 +6,7 @@ enabled = [
   "h465855hgg/lyrics",
   "kenn/keybind-cheatsheet",
   "thepunkoff/pomodoro",
+  "vladikchi/nectarlink",
 ]
 
 [[plugins.source]]

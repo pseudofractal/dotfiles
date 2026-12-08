@@ -15,7 +15,7 @@ capsule_padding = 5
 widget_spacing = 5
 
 start = ["session", "group:taskgroup", "pomodoro", "notes"]
-center = ["lyrics", "clock", "control-center"]
+center = ["lyrics", "clock", "control-center", "phone"]
 end = [
   "notifications",
   "network",
@@ -83,6 +83,9 @@ show_label = false
 [widget.notifications]
 hide_when_no_unread = true
 icon_color = "error"
+
+[widget.phone]
+type = "vladikchi/nectarlink:phone"
 
 [widget.taskbar]
 empty_color = "surface_container_high"
