@@ -1,17 +1,20 @@
+diff --git a/desktop/app/cpp/app_helpers.cpp b/desktop/app/cpp/app_helpers.cpp
+index ccd0f46a..db0c354c 100644
 --- a/desktop/app/cpp/app_helpers.cpp
 +++ b/desktop/app/cpp/app_helpers.cpp
-@@ -803,11 +803,13 @@
+@@ -1483,11 +1483,13 @@ std::unique_ptr<QGuiApplication> create_qt_app()
+     // Let Linux desktops such as COSMIC provide the file picker through the portal.
      if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORMTHEME"))
          qputenv("QT_QPA_PLATFORMTHEME", "xdgdesktopportal");
- #endif
--    auto app = std::unique_ptr<QGuiApplication>(new QApplication(s_argc, s_argv_list.data()));
- #ifdef __linux__
-     // On Wayland this is the app id, which is how the dock finds our icon and name.
++    // On Wayland this is the app id, which is how the dock finds our icon and name.
 +    // Set it before QApplication is constructed: the Wayland platform plugin
 +    // reads the desktop file name while creating the platform integration.
-     QGuiApplication::setDesktopFileName(QStringLiteral("nectarlink"));
++    QGuiApplication::setDesktopFileName(QStringLiteral("nectarlink"));
  #endif
-+    auto app = std::unique_ptr<QGuiApplication>(new QApplication(s_argc, s_argv_list.data()));
-     QObject::connect(app.get(), &QCoreApplication::aboutToQuit, app.get(), []() {
-         qtEventLoopRunning().store(false, std::memory_order_release);
-     });
+     auto app = std::unique_ptr<QGuiApplication>(new QApplication(s_argc, s_argv_list.data()));
+ #ifdef __linux__
+-    // On Wayland this is the app id, which is how the dock finds our icon and name.
+-    QGuiApplication::setDesktopFileName(QStringLiteral("nectarlink"));
+ #if NECTARLINK_HAS_LAYER_SHELL
+     if (linux_layer_shell_ready())
+         app->installEventFilter(new WaylandLayerShellFilter(app.get()));

@@ -22,9 +22,16 @@ pkgs.writeShellApplication {
     state_dir=''${XDG_STATE_HOME:-$HOME/.local/state}/nectarlink-nightly
     queued_dir=$state_dir/queued
     rollback_dir=$state_dir/rollback
-    remote=https://github.com/thtbee/nectarlink.git
-    nectarlink_input_prefix='github:thtbee/nectarlink/'
-    releases=https://github.com/thtbee/nectarlink/releases/download
+    last_check_file=$state_dir/last-check
+    check_interval_hours=48
+    # The fork that merges feat/stylus-pen into each upstream nightly
+    # (thtbee/nectarlink); its releases are tagged vX.Y.Z-nightly.N-pen.M.
+    # Back to upstream: thtbee/nectarlink, and drop the -pen part of
+    # nightly_tag_regex.
+    github_repo=pseudofractal/nectarlink
+    remote=https://github.com/$github_repo.git
+    nectarlink_input_prefix="github:$github_repo/"
+    releases=https://github.com/$github_repo/releases/download
     default_api_port=53320
     api_wait_attempts=5
     lock_wait_seconds=60
@@ -32,9 +39,9 @@ pkgs.writeShellApplication {
     curl_max_time=300
     git_timeout=15
     nix_timeout=300
-    nightly_tag_regex='^v[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]+$'
+    nightly_tag_regex='^v[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]+-pen\.[0-9]+$'
     api_error=""
-    version_tag_regex='^v[0-9]+\.[0-9]+\.[0-9]+(-nightly\.[0-9]+)?$'
+    version_tag_regex='^v[0-9]+\.[0-9]+\.[0-9]+(-nightly\.[0-9]+(-pen\.[0-9]+)?)?$'
     api_connect_timeout=1
     api_request_timeout=2
     api_poll_interval=1
@@ -65,8 +72,10 @@ pkgs.writeShellApplication {
     Commands:
       latest                  Print the newest v*-nightly.* tag with a release.
       pinned                  Print the NectarLink tag in flake.nix.
-      update [--dry-run]      Pin flake.nix to the newest nightly and re-lock it.
-                              Prints the new tag; exits 3 when already current.
+      update [OPTIONS]        Pin flake.nix to the newest nightly and re-lock it.
+                              Prints the new tag; exits 3 when already current
+                              or when the last check was under 48 hours ago.
+                              --force checks now; --dry-run changes nothing.
       recover                 Resolve a pending transaction without using the network.
       mark-switched           Record a successful switch in a pending transaction.
       commit                  Finish a pending update after a successful switch.
@@ -670,8 +679,21 @@ pkgs.writeShellApplication {
       : >"$rollback_dir/locked" || rollback_or_die "can't mark the NectarLink transaction as locked"
     }
 
+    checked_recently() {
+      [[ -f $last_check_file ]] || return 1
+      local checked_at age_seconds
+      checked_at=$(stat -c %Y "$last_check_file") || return 1
+      age_seconds=$(($(date +%s) - checked_at))
+      ((age_seconds >= 0 && age_seconds < check_interval_hours * 3600)) || return 1
+      info "checked for a new nightly $((age_seconds / 3600))h ago; the next check is $((check_interval_hours - age_seconds / 3600))h away (rebuild --check-nectarlink checks now)"
+    }
+
+    note_checked() {
+      touch "$last_check_file"
+    }
+
     update() {
-      local dry_run=false
+      local dry_run=false force=false
       remaining_args=()
       parse_common "$@"
       set -- "''${remaining_args[@]}"
@@ -679,6 +701,10 @@ pkgs.writeShellApplication {
         case $1 in
         --dry-run)
           dry_run=true
+          shift
+          ;;
+        --force)
+          force=true
           shift
           ;;
         *)
@@ -693,6 +719,13 @@ pkgs.writeShellApplication {
       if [[ $dry_run == false ]]; then
         lock_state
         recover_transaction || die "can't recover the pending NectarLink transaction"
+      fi
+
+      if [[ $dry_run == false && $force == false ]] && checked_recently; then
+        if [[ $recovered_switched -eq 1 ]]; then
+          return 5
+        fi
+        return 3
       fi
 
       local current latest latest_state
@@ -714,6 +747,9 @@ pkgs.writeShellApplication {
 
       if tag_is_current_or_newer "$current" "$latest"; then
         info "already on $current"
+        if [[ $dry_run == false ]]; then
+          note_checked
+        fi
         if [[ $dry_run == false && $recovered_switched -eq 1 ]]; then
           return 5
         fi
@@ -733,6 +769,7 @@ pkgs.writeShellApplication {
       download_and_verify_apk "$tag" "$apk_name" "$apk" "$sums"
 
       rewrite_flake "$current" "$latest"
+      note_checked
       printf '%s\n' "$latest"
     }
 

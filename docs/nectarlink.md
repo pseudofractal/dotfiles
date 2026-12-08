@@ -2,8 +2,39 @@
 
 NectarLink is an Android \<-> PC companion app: notifications, messages, calls,
 clipboard, files, screen mirroring, app windows, webcam/mic and more. This repo
-installs it from the upstream flake and pins a release tag. Nightly rebuilds
-advance that pin and queue the matching APK.
+installs it from a flake and pins a release tag. Nightly rebuilds advance that
+pin and queue the matching APK.
+
+## Stylus pen fork (temporary)
+
+For now the flake input and the updater follow
+[pseudofractal/nectarlink](https://github.com/pseudofractal/nectarlink), not
+upstream: each upstream nightly with `feat/stylus-pen` merged in.
+
+- The fork's `fork-sync.yml` (on its default branch, `fork-ci`) checks every
+  48 hours for a new upstream nightly or a new `feat/stylus-pen`, merges them
+  on `pen-nightly`, and starts `fork-release.yml` there. A merge conflict or a
+  failed build fails the run, and the pin stays where it was. Start it by hand
+  from the fork's Actions tab to check now.
+- CI builds only the APK: the desktop is built here from source by Nix.
+  Upstream's other workflows (CI, Nightly, Release, ...) are disabled on the
+  fork.
+- Releases are tagged `vX.Y.Z-nightly.N-pen.M` (version
+  `X.Y.Z-nightly.N+canary.<pen commit>`) and carry the APK under upstream's
+  name pattern plus `SHA256SUMS.txt`, so the updater below works unchanged.
+- The fork's APK is signed with its own key, kept in
+  `~/.local/share/nectarlink-fork/` (`release.jks`, `keystore-password`) and
+  in the fork's `ANDROID_KEYSTORE*` secrets. Losing it means the next APK
+  won't update over the installed one. The pushes use the fork's
+  `FORK_PUSH_TOKEN` secret, a fine-grained token with Contents and Workflows
+  write access; renew it when it expires.
+- Switching between upstream's app and the fork's means uninstalling the
+  phone app (different signatures) and pairing again.
+
+Back to upstream: set `github_repo` to `thtbee/nectarlink` and drop `-pen\.[0-9]+`
+from `nightly_tag_regex` in `tools/nectarlink-nightly.nix`, point the
+`nectarlink` input at an upstream nightly tag, then
+`nix flake update nectarlink`.
 
 ## What this repo installs
 
@@ -31,7 +62,10 @@ settings**, then enable notification access.
 
 ## Nightly updates
 
-Every normal Home Manager `rebuild` attempts to update NectarLink before the switch:
+A normal Home Manager `rebuild` attempts to update NectarLink before the
+switch, at most once every 48 hours (`~/.local/state/nectarlink-nightly/last-check`);
+`rebuild --check-nectarlink` checks now. Between checks, nothing is fetched and
+nothing new is built:
 
 1. Recover any pending transaction with the previously built updater before
    evaluating the repo, so an interrupted pin/lock pair is repaired without
@@ -61,6 +95,7 @@ Every normal Home Manager `rebuild` attempts to update NectarLink before the swi
 
 ```bash
 rebuild                 # update NectarLink nightly, switch, restart, queue APK
+rebuild --check-nectarlink  # same, without waiting for the 48-hour check
 ```
 
 The update/queue logic lives in the flake app

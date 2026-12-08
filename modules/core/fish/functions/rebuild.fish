@@ -26,6 +26,7 @@ function __rebuild_usage
     echo "  -n, --dry, --dry-run    Build/preview without activating or mutating state"
     echo "  -a, --ask               Show package diff and ask before activating (Home Manager)"
     echo "      --skip-nectarlink   Skip the NectarLink nightly update check"
+    echo "      --check-nectarlink  Check for a NectarLink nightly now, not only every 48 hours"
     echo "  -b, --backup            Accepted for compatibility (backups are always enabled)"
     echo "  -h, --help              Show this help"
     echo
@@ -399,7 +400,8 @@ function __rebuild_home
     set -l dry_run $argv[2]
     set -l ask $argv[3]
     set -l skip_nectarlink $argv[4]
-    set -l extra_args $argv[5..-1]
+    set -l check_nectarlink $argv[5]
+    set -l extra_args $argv[6..-1]
 
     set -l state_dir (__nectarlink_state_dir)
     set -l app_link "$state_dir/updater"
@@ -428,7 +430,11 @@ function __rebuild_home
             __rebuild_warn "warning: can't materialize nectarlink-nightly; continuing without NectarLink update"
         else
             set nectarlink_before (__rebuild_resolve_binary nectarlink-desktop)
-            set -l nightly_tag (__nectarlink_nightly "$nectarlink_app" update --repo "$dotfiles_dir")
+            set -l update_args update --repo "$dotfiles_dir"
+            if test $check_nectarlink -eq 1
+                set -a update_args --force
+            end
+            set -l nightly_tag (__nectarlink_nightly "$nectarlink_app" $update_args)
             set nightly_status $status
             if not contains -- $nightly_status $update_applied $update_unchanged $update_recovered
                 if __nectarlink_nightly "$nectarlink_app" has-pending --repo "$dotfiles_dir"
@@ -586,6 +592,7 @@ function rebuild --description "Rebuild the Home Manager or System Manager confi
         dry-run \
         a/ask \
         skip-nectarlink \
+        check-nectarlink \
         -- $own_args
     or begin
         __rebuild_usage >&2
@@ -623,6 +630,14 @@ function rebuild --description "Rebuild the Home Manager or System Manager confi
     if set -q _flag_skip_nectarlink[1]
         set skip_nectarlink 1
     end
+    set -l check_nectarlink 0
+    if set -q _flag_check_nectarlink[1]
+        set check_nectarlink 1
+    end
+    if test $skip_nectarlink -eq 1; and test $check_nectarlink -eq 1
+        __rebuild_err "Error: --skip-nectarlink and --check-nectarlink contradict each other"
+        return 2
+    end
 
     set -l is_droid 0
     if command -q nix-on-droid
@@ -642,6 +657,9 @@ function rebuild --description "Rebuild the Home Manager or System Manager confi
         else if test $skip_nectarlink -eq 1
             __rebuild_err "Error: --skip-nectarlink is not available on Nix-on-Droid"
             return 2
+        else if test $check_nectarlink -eq 1
+            __rebuild_err "Error: --check-nectarlink is not available on Nix-on-Droid"
+            return 2
         end
     else if test $run_system -eq 1
         if test $use_backup -eq 1
@@ -652,6 +670,9 @@ function rebuild --description "Rebuild the Home Manager or System Manager confi
             return 2
         else if test $skip_nectarlink -eq 1
             __rebuild_err "Error: --skip-nectarlink only applies to Home Manager"
+            return 2
+        else if test $check_nectarlink -eq 1
+            __rebuild_err "Error: --check-nectarlink only applies to Home Manager"
             return 2
         end
     end
@@ -681,6 +702,6 @@ function rebuild --description "Rebuild the Home Manager or System Manager confi
     else if test $run_system -eq 1
         __rebuild_system "$dotfiles_dir" $dry_run $extra_args
     else
-        __rebuild_home "$dotfiles_dir" $dry_run $ask $skip_nectarlink $extra_args
+        __rebuild_home "$dotfiles_dir" $dry_run $ask $skip_nectarlink $check_nectarlink $extra_args
     end
 end

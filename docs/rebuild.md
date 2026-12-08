@@ -20,6 +20,7 @@ Useful flags:
 - `rebuild --dry` (`-n`, `--dry-run`): build and preview changes without activating, updating NectarLink, or taking snapshots.
 - `rebuild --ask` (`-a`): show the `dix` package diff and ask before activating (Home Manager).
 - `rebuild --skip-nectarlink`: skip the NectarLink nightly check for fast or offline rebuilds.
+- `rebuild --check-nectarlink`: check for a NectarLink nightly now; otherwise it checks at most every 48 hours.
 - `rebuild -- <args...>`: forward extra flags (such as `--show-trace` or `--offline`) to the underlying command.
 - `rebuild --backup` (`-b`): accepted for compatibility and behaves like `rebuild`.
 

@@ -458,16 +458,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796470500,
-        "narHash": "sha256-HAqSgwME5UwMt0R9kw8TKLx60vFuafe115xmKY9vyyc=",
-        "owner": "thtbee",
+        "lastModified": 1796685800,
+        "narHash": "sha256-4Jn5PTpEnT14KCVGqP8NmyRKTT++6NiNEpwATQ7dZhE=",
+        "owner": "pseudofractal",
         "repo": "nectarlink",
-        "rev": "f77f761aaa266e3ad0892b758c561584276a6084",
+        "rev": "47b2196ab6c476d7a53dd5e6bba4f60bc7e664dc",
         "type": "github"
       },
       "original": {
-        "owner": "thtbee",
-        "ref": "v0.1.7-nightly.3",
+        "owner": "pseudofractal",
+        "ref": "v0.1.7-nightly.4-pen.1",
         "repo": "nectarlink",
         "type": "github"
       }
