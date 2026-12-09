@@ -54,7 +54,7 @@
     };
     # Pinned to the release that matches the Android APK.
     nectarlink = {
-      url = "github:pseudofractal/nectarlink/v0.1.7-nightly.4-pen.1";
+      url = "github:thtbee/nectarlink/v0.1.7-nightly.6";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     zen-browser = {

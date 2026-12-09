@@ -24,11 +24,7 @@ pkgs.writeShellApplication {
     rollback_dir=$state_dir/rollback
     last_check_file=$state_dir/last-check
     check_interval_hours=48
-    # The fork that merges feat/stylus-pen into each upstream nightly
-    # (thtbee/nectarlink); its releases are tagged vX.Y.Z-nightly.N-pen.M.
-    # Back to upstream: thtbee/nectarlink, and drop the -pen part of
-    # nightly_tag_regex.
-    github_repo=pseudofractal/nectarlink
+    github_repo=thtbee/nectarlink
     remote=https://github.com/$github_repo.git
     nectarlink_input_prefix="github:$github_repo/"
     releases=https://github.com/$github_repo/releases/download
@@ -39,9 +35,9 @@ pkgs.writeShellApplication {
     curl_max_time=300
     git_timeout=15
     nix_timeout=300
-    nightly_tag_regex='^v[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]+-pen\.[0-9]+$'
+    nightly_tag_regex='^v[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]+$'
     api_error=""
-    version_tag_regex='^v[0-9]+\.[0-9]+\.[0-9]+(-nightly\.[0-9]+(-pen\.[0-9]+)?)?$'
+    version_tag_regex='^v[0-9]+\.[0-9]+\.[0-9]+(-nightly\.[0-9]+)?$'
     api_connect_timeout=1
     api_request_timeout=2
     api_poll_interval=1

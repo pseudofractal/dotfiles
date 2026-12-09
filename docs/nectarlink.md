@@ -5,37 +5,6 @@ clipboard, files, screen mirroring, app windows, webcam/mic and more. This repo
 installs it from a flake and pins a release tag. Nightly rebuilds advance that
 pin and queue the matching APK.
 
-## Stylus pen fork (temporary)
-
-For now the flake input and the updater follow
-[pseudofractal/nectarlink](https://github.com/pseudofractal/nectarlink), not
-upstream: each upstream nightly with `feat/stylus-pen` merged in.
-
-- The fork's `fork-sync.yml` (on its default branch, `fork-ci`) checks every
-  48 hours for a new upstream nightly or a new `feat/stylus-pen`, merges them
-  on `pen-nightly`, and starts `fork-release.yml` there. A merge conflict or a
-  failed build fails the run, and the pin stays where it was. Start it by hand
-  from the fork's Actions tab to check now.
-- CI builds only the APK: the desktop is built here from source by Nix.
-  Upstream's other workflows (CI, Nightly, Release, ...) are disabled on the
-  fork.
-- Releases are tagged `vX.Y.Z-nightly.N-pen.M` (version
-  `X.Y.Z-nightly.N+canary.<pen commit>`) and carry the APK under upstream's
-  name pattern plus `SHA256SUMS.txt`, so the updater below works unchanged.
-- The fork's APK is signed with its own key, kept in
-  `~/.local/share/nectarlink-fork/` (`release.jks`, `keystore-password`) and
-  in the fork's `ANDROID_KEYSTORE*` secrets. Losing it means the next APK
-  won't update over the installed one. The pushes use the fork's
-  `FORK_PUSH_TOKEN` secret, a fine-grained token with Contents and Workflows
-  write access; renew it when it expires.
-- Switching between upstream's app and the fork's means uninstalling the
-  phone app (different signatures) and pairing again.
-
-Back to upstream: set `github_repo` to `thtbee/nectarlink` and drop `-pen\.[0-9]+`
-from `nightly_tag_regex` in `tools/nectarlink-nightly.nix`, point the
-`nectarlink` input at an upstream nightly tag, then
-`nix flake update nectarlink`.
-
 ## What this repo installs
 
 - `modules/core/nectarlink.nix` installs `nectarlink-desktop`, the
@@ -274,7 +243,7 @@ Noctalia bar.
 The community plugin `vladikchi/nectarlink` is enabled in
 `modules/desktop/noctalia/plugins/plugins.toml`, and its `phone` widget sits
 after the profile picture in the center of the bar (`bar.toml`). It talks to
-the desktop's local API (level 2, which the fork keeps unchanged) using
+the desktop's local API (level 2) using
 `~/.local/share/Nectarlink/api-token.json`.
 
 - Its Files tile runs `python3 -IB pick_files.py`, which asks the FileChooser
@@ -287,7 +256,7 @@ the desktop's local API (level 2, which the fork keeps unchanged) using
   on a fresh setup the widget may be "unrecognized" until Noctalia restarts
   once more.
 - Ignore the plugin's "Linux packages" button: it links to upstream builds,
-  not the fork Nix builds here.
+  which is the same app Nix builds here.
 
 ## Nix package notes
 
