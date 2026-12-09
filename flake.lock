@@ -450,6 +450,26 @@
         "type": "github"
       }
     },
+    "mochy": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796620178,
+        "narHash": "sha256-4xlHLI2/rHsEKAhLSLmtCz6C618d4nm5r8Meko00xOQ=",
+        "owner": "ryukeicii",
+        "repo": "Mochy-Desktop",
+        "rev": "e206c83159008c49f886e2d69045e265d12204c1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ryukeicii",
+        "repo": "Mochy-Desktop",
+        "type": "github"
+      }
+    },
     "nectarlink": {
       "inputs": {
         "flake-utils": "flake-utils_3",
@@ -930,6 +950,7 @@
         "kensaku": "kensaku",
         "llm-agents": "llm-agents",
         "mnemosyne": "mnemosyne",
+        "mochy": "mochy",
         "nectarlink": "nectarlink",
         "niri-nix": "niri-nix",
         "nix-index-database": "nix-index-database",

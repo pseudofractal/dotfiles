@@ -117,6 +117,11 @@
       url = "github:peternaame-boop/ytm-player";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Alpha native desktop build of Mochy; the Android app is a different project.
+    mochy = {
+      url = "github:ryukeicii/Mochy-Desktop";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Fork with Typst symbol table until fcitx/fcitx5-table-other#7 is merged.
     fcitx5-table-other = {
       url = "github:pseudofractal/fcitx5-table-other/add-typst-table";
