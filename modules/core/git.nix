@@ -25,6 +25,21 @@
     .private/
     *.private.*
     *.private
+
+    AGENTS.md
+    CLAUDE.md
+    GEMINI.md
+    .cursorrules
+    .windsurfrules
+    .clinerules
+    .aider*
+    .agents/
+    .claude/
+    .codex/
+    .cursor/
+    .gemini/
+    .opencode/
+    .roo/
   '';
   programs.gh = {
     enable = true;
