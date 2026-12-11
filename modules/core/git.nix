@@ -21,6 +21,10 @@
   };
   xdg.configFile."git/ignore".text = ''
     .julia-depot/
+
+    .private/
+    *.private.*
+    *.private
   '';
   programs.gh = {
     enable = true;
