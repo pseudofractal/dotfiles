@@ -35,13 +35,28 @@ in {
           --startup-file=no \
           --project="$jetls_project" \
           -e '
-            using Pkg
+            using LibGit2, Pkg
+
+            # Pkg reuses the bare clone for JETLS and its vendored dependencies.
+            # LibGit2 writes an index on each checkout, and an index left by
+            # another tree makes the next checkout fail with a null-OID error.
+            @eval Pkg.GitTools function checkout_tree_to_path(
+              repo::LibGit2.GitRepo,
+              tree::LibGit2.GitObject,
+              path::String,
+            )
+              rm(joinpath(LibGit2.path(repo), "index"); force=true)
+              return GC.@preserve path begin
+                opts = LibGit2.CheckoutOptions(
+                  checkout_strategy = LibGit2.Consts.CHECKOUT_FORCE,
+                  target_directory = Base.unsafe_convert(Cstring, path),
+                )
+                LibGit2.checkout_tree(repo, tree, options=opts)
+              end
+            end
 
             url = "https://github.com/aviatesk/JETLS.jl"
             Pkg.Apps.with_apps_lock() do
-              # Pkg shares this bare clone with vendored dependencies. An index
-              # left by one of their checkouts can break the next release checkout.
-              rm(joinpath(Pkg.Types.add_repo_cache_path(url), "index"); force=true)
               Pkg.Apps.add(; url, rev="release")
             end
           ' \
