@@ -968,7 +968,6 @@
         "t3code": "t3code",
         "treefmt-nix": "treefmt-nix",
         "vicinae": "vicinae",
-        "vicinae-color-picker": "vicinae-color-picker",
         "vicinae-extensions": "vicinae-extensions",
         "viu": "viu",
         "vpkgs": "vpkgs",
@@ -1333,22 +1332,6 @@
       "original": {
         "owner": "vicinaehq",
         "repo": "vicinae",
-        "type": "github"
-      }
-    },
-    "vicinae-color-picker": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795732985,
-        "narHash": "sha256-L5ArrHbr/KizMFBVSWPCIcpsTWzAeA7+HTw9dI383AM=",
-        "owner": "psampir",
-        "repo": "vicinae-color-picker",
-        "rev": "f4b06e087cbcbc1bc7177f394115f07ffb509a8f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "psampir",
-        "repo": "vicinae-color-picker",
         "type": "github"
       }
     },

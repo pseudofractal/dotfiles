@@ -127,10 +127,6 @@
       url = "github:pseudofractal/fcitx5-table-other/add-typst-table";
       flake = false;
     };
-    vicinae-color-picker = {
-      url = "github:psampir/vicinae-color-picker";
-      flake = false;
-    };
   };
 
   outputs = {

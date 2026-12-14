@@ -140,6 +140,7 @@ in {
         "kaomojis"
         "bitwarden"
         "screen-mirror"
+        "color-picker"
       ]
       ++ [
         (raycastExt {
@@ -147,7 +148,6 @@ in {
           rev = "d2edae5a5babf0f8f714071f9cab9cc8e5e590bb";
           hash = "sha256-CskrY0L1kQBEFcFjkTsncr1RxTVqWou7kfSk+GU66cg=";
         })
-        (mkExtFrom inputs.vicinae-color-picker "color-picker")
         keybindsExtension
         presentationsExtension
       ];
