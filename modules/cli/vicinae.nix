@@ -99,6 +99,17 @@
     pname = "keybindings";
     version = "0";
   };
+  fontsExtension = inputs.vicinae.lib.${system}.mkVicinaeExtension {
+    src = lib.cleanSourceWith {
+      src = ./vicinae-fonts;
+      filter = path: _: let
+        name = builtins.baseNameOf path;
+      in
+        name != "node_modules" && name != "dist" && name != "vicinae-env.d.ts";
+    };
+    pname = "fonts";
+    version = "0";
+  };
 in {
   home.packages = [keybinds ocrRegion pkgs.wtype];
 
@@ -150,6 +161,7 @@ in {
         })
         keybindsExtension
         presentationsExtension
+        fontsExtension
       ];
 
     settings = {

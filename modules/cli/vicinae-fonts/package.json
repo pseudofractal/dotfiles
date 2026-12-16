@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/vicinaehq/vicinae/refs/heads/main/extra/schemas/extension.json",
+  "name": "fonts",
+  "title": "Locked Fonts",
+  "version": "0.0.0",
+  "description": "Copy locked v3 font names and Typst/LaTeX snippets",
+  "categories": [
+    "Productivity"
+  ],
+  "license": "MIT",
+  "platforms": [
+    "Linux"
+  ],
+  "author": "pseudofractal",
+  "icon": "extension_icon.svg",
+  "commands": [
+    {
+      "name": "fonts",
+      "title": "Locked Fonts",
+      "subtitle": "Copy font names and Typst/LaTeX snippets",
+      "description": "Browse locked v3 typography roles and copy font names, Typst/LaTeX one-liners, or full blocks",
+      "mode": "view"
+    }
+  ],
+  "scripts": {
+    "build": "vici build"
+  },
+  "dependencies": {
+    "@vicinae/api": "^0.30.1"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2"
+  }
+}

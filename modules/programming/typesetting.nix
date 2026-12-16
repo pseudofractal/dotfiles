@@ -42,6 +42,7 @@ in {
         "collection-mathscience"
         "collection-pictures"
         "latexmk"
+        "lualatex-math"
         "pythontex"
         "tikz-feynhand"
         "tikz-feynman"

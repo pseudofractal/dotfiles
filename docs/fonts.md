@@ -30,16 +30,16 @@ nix build ~/dotfiles#locked-fonts-v3
 
 ## Locked v3 roles
 
-| Role | Family | Notes |
-| --- | --- | --- |
-| Headings, sans, labels | **Goeist** | Variable weight (`500`–`700` for headings) |
-| Body serif | **Gelasio** | Regular + true Italic variable |
-| Math | **XCharter Math Rounded** | `0.99em` inline and display against `1em` Gelasio body; Bold companion installed |
-| Mono / code | **Maple Mono NF** (`Maple Mono NF CN`) | `0.87em` against Gelasio body; from nixpkgs |
-| Slab accent / captions | **Solway** | Regular, Medium, Bold installed |
-| CJK Kai | **LXGW WenKai** | Regular |
-| Hindi / Odia | **Baloo 2** / **Baloo Bhaina 2** | Variable |
-| Alternates | Manjari, National Park, Google Sans Flex, Besley, MicfongSansMath Rounded + Bold, NotoSansMath v3000 Rounded | Installed for fallback/experiments |
+| Role                   | Family                                                                                                       | Notes                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Headings, sans, labels | **Goeist**                                                                                                   | Variable weight (`500`–`700` for headings)                                       |
+| Body serif             | **Gelasio**                                                                                                  | Regular + true Italic variable                                                   |
+| Math                   | **XCharter Math Rounded**                                                                                    | `0.99em` inline and display against `1em` Gelasio body; Bold companion installed |
+| Mono / code            | **Maple Mono NF** (`Maple Mono NF CN`)                                                                       | `0.87em` against Gelasio body; from nixpkgs                                      |
+| Slab accent / captions | **Solway**                                                                                                   | Regular, Medium, Bold installed                                                  |
+| CJK Kai                | **LXGW WenKai**                                                                                              | Regular                                                                          |
+| Hindi / Odia           | **Baloo 2** / **Baloo Bhaina 2**                                                                             | Variable                                                                         |
+| Alternates             | Manjari, National Park, Google Sans Flex, Besley, MicfongSansMath Rounded + Bold, NotoSansMath v3000 Rounded | Installed for fallback/experiments                                               |
 
 The canonical manifest with hashes and role metadata is `~/Random/tasks/font-similarity-matching/locked_suite.json`.
 
@@ -62,6 +62,16 @@ Or copy the preamble manually:
 ```
 
 Typst reads installed fonts through fontconfig, so no `--font-path` is needed after the Home Manager switch. To compile in a clean/offline environment or pin fonts explicitly, pass `--ignore-system-fonts --font-path <locked-fonts-out>/share/fonts/truetype --font-path <locked-fonts-out>/share/fonts/opentype --font-path ${pkgs.maple-mono.NF-CN}/share/fonts/truetype`.
+
+## Vicinae helper
+
+Search `Locked Fonts` in Vicinae for a searchable role-by-role cheat sheet:
+
+- **Copy Font Name** copies the installed family name for system/fontconfig tools.
+- **Copy Typst One-liner** and **Copy LaTeX One-liner** copy role-targeted snippets with the template's sizes and no color settings. LaTeX assumes LuaLaTeX with `fontspec` and `unicode-math`.
+- **Typst — all fonts block** and **LaTeX — all fonts block** copy a complete setup block for every role plus script fallbacks.
+
+Typst registers the CJK Kai family as `霞鶩文楷 TC` and the mono family as `Maple Mono NF`; fontconfig and LuaLaTeX use `LXGW WenKai TC` and `Maple Mono NF CN` instead. The helper emits the right name for each format.
 
 ## Updating the suite
 
