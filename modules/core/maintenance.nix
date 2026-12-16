@@ -43,12 +43,14 @@ in {
       warn-dirty = false;
       extra-substituters = [
         "https://cache.numtide.com"
+        "https://nectarlink.cachix.org"
         "https://niri-nix.cachix.org"
         "https://noctalia.cachix.org"
         "https://vicinae.cachix.org"
         "https://vortriz.cachix.org"
       ];
       extra-trusted-public-keys = [
+        "nectarlink.cachix.org-1:YG7lG+pV/KJHYYSPo5KInljxLHa335kGinnOLZd1zX4="
         "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
         "niri-nix.cachix.org-1:SvFtqpDcf7Sm1SMJdby1/+Y+6f3Yt3/3PMcSTKPJNJ0="
         "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="

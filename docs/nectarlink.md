@@ -261,19 +261,20 @@ the desktop's local API (level 2) using
 ## Nix package notes
 
 The flake input is pinned to the tag in `flake.nix`; the nightly updater
-advances it. `modules/core/nectarlink.nix` carries two
-Nix-specific fixes:
+advances it. `modules/core/nectarlink.nix` installs upstream's package
+unmodified, and the input keeps its own nixpkgs (no `follows`) so the derivation
+matches the build pushed to `nectarlink.cachix.org`. Without that, every
+rebuild compiles NectarLink locally. The cache is configured in
+`modules/core/maintenance.nix`.
 
-- `nectarlink-app-id.patch` sets `QGuiApplication::setDesktopFileName` before
-  `QApplication` is constructed. Upstream sets it afterwards, so Wayland gives
-  the window an empty app-id and Noctalia shows a generic taskbar icon.
-- A `postFixup` adds FFmpeg 9, FFmpeg 8 and OpenH264 to the wrapped binaries'
-  `RUNPATH`. `wrapQtAppsHook` overwrites the package's `preFixup` RPATH; FFmpeg 9
-  is what the C++ HEVC encoder was built against, FFmpeg 8 is the newest ABI the
-  Rust H.264 decoder understands, and OpenH264 is the H.264 encoder fallback.
+Known gap: upstream sets the Wayland desktop file name after `QApplication` is
+constructed, so the window gets an empty app-id and Noctalia may show a generic
+taskbar icon. We no longer carry a local patch for this; it needs an upstream fix.
 
 The app's self-updater is turned off in its settings because Nix owns the
-version. Re-check both fixes when bumping the pinned release.
+version. Re-check the cache hit (`nix build --dry-run` on the home
+configuration should list `nectarlink-0.1.6` under fetched paths) when bumping
+the pinned release.
 
 ## Caveats
 

@@ -7,31 +7,8 @@
 }: let
   system = pkgs.stdenv.hostPlatform.system;
   nectarlink-nightly = inputs.self.packages.${system}.nectarlink-nightly;
-  nectarlink = inputs.nectarlink.packages.${system}.default.overrideAttrs (old: {
-    # The patch sets the Wayland desktop file name before QApplication is
-    # constructed. Upstream sets it afterwards, so the surface gets an empty
-    # app-id and Noctalia's taskbar can't find nectarlink.desktop.
-    patches = (old.patches or []) ++ [./nectarlink-app-id.patch];
-    # nixpkgs' cargoSetupHook exports AWS_LC_SYS_USE_SYSTEM=1; newer nightlies
-    # pull in aws-lc-sys, which needs aws-lc in buildInputs so pkg-config
-    # resolves its headers instead of failing against OpenSSL.
-    buildInputs = (old.buildInputs or []) ++ [pkgs.aws-lc];
-    # wrapQtAppsHook rewrites RUNPATH during fixup, dropping the FFmpeg path
-    # from preFixup. Add it back after the wrapper exists. FFmpeg 9 is what
-    # the C++ HEVC encoder was compiled against; FFmpeg 8 is the newest ABI
-    # the Rust H.264 decoder understands; OpenH264 is the H.264 encoder.
-    postFixup =
-      (old.postFixup or "")
-      + ''
-        for bin in .nectarlink-desktop-wrapped .nectarlink-wrapped; do
-          if [ ! -e "$out/bin/$bin" ]; then
-            echo "nectarlink: expected wrapped binary $bin is missing" >&2
-            exit 1
-          fi
-          patchelf --add-rpath "${pkgs.lib.makeLibraryPath [pkgs.ffmpeg pkgs.ffmpeg_8 pkgs.openh264]}" "$out/bin/$bin"
-        done
-      '';
-  });
+  # Upstream's nightly package, unmodified, so the binary cache serves it.
+  nectarlink = inputs.nectarlink.packages.${system}.default;
 in {
   config = lib.mkIf (!isAndroid) {
     home.packages =

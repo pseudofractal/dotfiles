@@ -52,10 +52,10 @@
       url = "github:soupglasses/nix-system-graphics";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned to the release that matches the Android APK.
+    # Pinned to the release that matches the Android APK. Uses its own nixpkgs
+    # (no follows) so the package matches the build CI pushes to nectarlink.cachix.org.
     nectarlink = {
-      url = "github:thtbee/nectarlink/v0.1.7-nightly.6";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:thtbee/nectarlink/v0.1.7-nightly.11";
     };
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
