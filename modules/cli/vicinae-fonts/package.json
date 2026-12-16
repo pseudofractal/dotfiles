@@ -3,7 +3,7 @@
   "name": "fonts",
   "title": "Locked Fonts",
   "version": "0.0.0",
-  "description": "Copy locked v3 font names and Typst/LaTeX snippets",
+  "description": "Copy locked v3 font names and snippets",
   "categories": [
     "Productivity"
   ],
@@ -17,8 +17,8 @@
     {
       "name": "fonts",
       "title": "Locked Fonts",
-      "subtitle": "Copy font names and Typst/LaTeX snippets",
-      "description": "Browse locked v3 typography roles and copy font names, Typst/LaTeX one-liners, or full blocks",
+      "subtitle": "Copy font names and snippets",
+      "description": "Copy font names and Typst/LaTeX snippets for the locked v3 font suite",
       "mode": "view"
     }
   ],

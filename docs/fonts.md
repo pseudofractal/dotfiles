@@ -65,13 +65,7 @@ Typst reads installed fonts through fontconfig, so no `--font-path` is needed af
 
 ## Vicinae helper
 
-Search `Locked Fonts` in Vicinae for a searchable role-by-role cheat sheet:
-
-- **Copy Font Name** copies the installed family name for system/fontconfig tools.
-- **Copy Typst One-liner** and **Copy LaTeX One-liner** copy role-targeted snippets with the template's sizes and no color settings. LaTeX assumes LuaLaTeX with `fontspec` and `unicode-math`.
-- **Typst — all fonts block** and **LaTeX — all fonts block** copy a complete setup block for every role plus script fallbacks.
-
-Typst registers the CJK Kai family as `霞鶩文楷 TC` and the mono family as `Maple Mono NF`; fontconfig and LuaLaTeX use `LXGW WenKai TC` and `Maple Mono NF CN` instead. The helper emits the right name for each format.
+Search `Locked Fonts` in Vicinae for font names, role-targeted Typst/LuaLaTeX one-liners, and full setup blocks. Typst uses `霞鶩文楷 TC` and `Maple Mono NF`; fontconfig and LuaLaTeX use `LXGW WenKai TC` and `Maple Mono NF CN`.
 
 ## Updating the suite
 
