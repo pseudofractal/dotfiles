@@ -987,6 +987,7 @@
         "viu": "viu",
         "vpkgs": "vpkgs",
         "ytm-player": "ytm-player",
+        "ytm-rs": "ytm-rs",
         "zen-browser": "zen-browser"
       }
     },
@@ -1446,6 +1447,26 @@
       "original": {
         "owner": "peternaame-boop",
         "repo": "ytm-player",
+        "type": "github"
+      }
+    },
+    "ytm-rs": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797374004,
+        "narHash": "sha256-DwWKaeNVVOSBRBGRy58a8hII3+qIZVGfAzHLLhNqyXE=",
+        "owner": "grapedjuice",
+        "repo": "ytm-rs",
+        "rev": "abd4c48bd848eb4ca5a3be70d00981fe54477330",
+        "type": "github"
+      },
+      "original": {
+        "owner": "grapedjuice",
+        "repo": "ytm-rs",
         "type": "github"
       }
     },

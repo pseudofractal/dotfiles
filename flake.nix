@@ -122,6 +122,10 @@
       url = "github:peternaame-boop/ytm-player";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    ytm-rs = {
+      url = "github:grapedjuice/ytm-rs";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Alpha native desktop build of Mochy; the Android app is a different project.
     mochy = {
       url = "github:ryukeicii/Mochy-Desktop";

@@ -1,0 +1,172 @@
+{
+  "id": "catppuccin-macchiato",
+  "name": "Catppuccin Macchiato",
+  "creators": ["pseudofractal"],
+  "blurb": "Soothing pastel Catppuccin Macchiato: flat base surfaces, pastel text, teal accent and karaoke glow.",
+  "source": "Catppuccin palette (https://catppuccin.com)",
+  "accent": "#8bd5ca",
+  "background": {
+    "mode": "solid",
+    "solid": "#24273a",
+    "solid_light": "#eff1f5"
+  },
+  "lyrics": {
+    "font": "inter",
+    "weight": "bold",
+    "font_rem": [[0, 3.0]],
+    "sung_color": "#cad3f5",
+    "past_color": "#a5adcb",
+    "dim_alpha": 0.28,
+    "past": [[0.45, 2.5]],
+    "upcoming": [[0.75, 0.0]],
+    "opacity_transition": {
+      "frac": 0.0,
+      "secs": 0.5,
+      "delay": 0.0
+    },
+    "blur_transition": {
+      "frac": 0.0,
+      "secs": 0.5,
+      "delay": 0.0
+    },
+    "glow_color": "#8bd5ca",
+    "glow_alpha": 0.35,
+    "long_glow_alpha": 0.35,
+    "glow_rem": 0.8,
+    "balance": true
+  },
+  "cover": {
+    "radius": 12,
+    "shadow": 0.45,
+    "shadow_blur": 60,
+    "outline": [1, 0.08]
+  },
+  "now_playing": {
+    "title_align": "left",
+    "title_px": 28,
+    "artist_px": 17,
+    "title_weight": "semibold",
+    "artist_weight": "regular"
+  },
+  "chrome": {
+    "player_bar": "floating",
+    "bar_height": 82,
+    "bar_radius": 20,
+    "bar_color": "#1e2030",
+    "bar_margin": [16, 10],
+    "bar_shadow": [10, 32, 0.35],
+    "bar_border_alpha": 0.1,
+    "progress_at": "top",
+    "progress_px": 3,
+    "progress_color": "accent",
+    "progress_radius": 0,
+    "progress_thumb": true,
+    "progress_thumb_px": 9,
+    "progress_thumb_color": "#8bd5ca",
+    "progress_thumb_dot": true,
+    "progress_thumb_dot_color": "#24273a",
+    "progress_thumb_dot_frac": 0.45,
+    "play_button": "accent",
+    "thumb_px": 52,
+    "thumb_radius": 8,
+    "bar_title_px": 15,
+    "bar_title_weight": "semibold",
+    "bar_byline_px": 13,
+    "bar_byline_alpha": 0.85,
+    "time_weight": "medium",
+    "time_alpha": 0.8
+  },
+  "app": {
+    "font": "inter",
+    "page_bg": "solid",
+    "sidebar": "glass",
+    "sidebar_alpha": 0.65,
+    "bar_alpha": 0.92,
+    "bar_border": true,
+    "nav": "accent",
+    "chip": "tonal",
+    "chip_radius": 10,
+    "card_radius": 12,
+    "thumb_radius": 8,
+    "panel_radius": 14,
+    "menu_radius": 14,
+    "menu_border": 0.08,
+    "menu_color": "#1e2030",
+    "card_fill": 0.05,
+    "card_stroke": 0.06,
+    "text_dim": "#a5adcb",
+    "text_color": "#cad3f5",
+    "search_radius": 21,
+    "search_alpha": 0.08,
+    "search_border": 0.08,
+    "accent_controls": true,
+    "controls": {
+      "button_fill": 0.08,
+      "button_hover": 0.1,
+      "accent_primary": true,
+      "focus": {
+        "color": "#8bd5ca",
+        "px": 2,
+        "inner_px": 1
+      }
+    },
+    "nav_item": {
+      "radius": 10,
+      "height": 42,
+      "hover": 0.06,
+      "selected": 0.14,
+      "press": 0.06
+    },
+    "chip_look": {
+      "height": 34,
+      "weight": "semibold"
+    },
+    "card_look": {
+      "play_hover_accent": true,
+      "menu_hover_accent": true,
+      "title_weight": "semibold",
+      "subtitle_alpha": 0.85
+    },
+    "row_look": {
+      "radius": 10,
+      "hover": 0.06,
+      "current": 0.12,
+      "current_color": "#8bd5ca",
+      "current_bar": 3
+    },
+    "menu_look": {
+      "row_px": 36,
+      "hover": 0.08,
+      "alpha": 1.0,
+      "shadow": [12, 36, 0.45],
+      "separator": 0.0
+    },
+    "search_look": {
+      "height": 42,
+      "max_px": 600,
+      "focus_color": "accent",
+      "focus_ring": 2,
+      "drop_radius": 14,
+      "drop_ring": 0.08,
+      "item_radius": 8
+    },
+    "toast_look": {
+      "color": "#1e2030",
+      "alpha": 1.0,
+      "border": [0.08, 1.0],
+      "radius": 12,
+      "secs": 4.1,
+      "text_color": "#cad3f5"
+    },
+    "toggle_look": {
+      "size": [40, 22],
+      "knob": 16
+    },
+    "input": {
+      "fill": 0.06,
+      "radius": 8,
+      "focus_px": 2
+    },
+    "scrollbar": [6, 0.28]
+  }
+}
