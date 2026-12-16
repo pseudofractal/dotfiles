@@ -207,6 +207,7 @@
     formatter.${system} = treefmtEval.config.build.wrapper;
 
     packages.${system} = {
+      locked-fonts-v3 = pkgs.callPackage ./tools/locked-fonts {};
       nectarlink-nightly = pkgs.callPackage ./tools/nectarlink-nightly.nix {};
       system-manager = inputs.system-manager.packages.${system}.default;
     };
