@@ -1,5 +1,4 @@
 {lib, ...}: let
-  inherit (import ./uuid.nix) uuidV4FromName;
   rawSpaces = [
     {
       name = "General";
@@ -42,7 +41,6 @@ in {
           value = {
             inherit (space) name icon;
             position = idx * 1000;
-            id = uuidV4FromName "zen-browser-space:${space.name}";
           };
         }
       )

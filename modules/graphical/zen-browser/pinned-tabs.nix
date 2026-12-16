@@ -1,7 +1,9 @@
-{lib, ...}: let
-  inherit (import ./uuid.nix) uuidV4FromName;
-
-  spaceId = spaceName: uuidV4FromName "zen-browser-space:${spaceName}";
+{
+  config,
+  lib,
+  ...
+}: let
+  spaceId = spaceName: config.programs.zen-browser.profiles.main.spaces.${spaceName}.id;
 
   rawPins = [
     {
@@ -119,7 +121,7 @@ in {
   programs.zen-browser.profiles.main.pins = builtins.listToAttrs (lib.imap1 (
       idx: pin: {
         name = "pin-${toString idx}";
-        value = pin // {id = uuidV4FromName "zen-browser-pin:${pin.title}:${pin.url}";};
+        value = pin;
       }
     )
     rawPins);
