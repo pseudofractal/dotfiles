@@ -17,6 +17,7 @@
     ./papyri.nix
     ./prism-launcher.nix
     ./sioyek.nix
+    ./sn-studio.nix
     ./steam.nix
     ./teams.nix
     ./tools.nix

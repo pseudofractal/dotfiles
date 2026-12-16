@@ -105,6 +105,11 @@
       url = "github:pseudofractal/shiryoku";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # The local checkout until feat/live-sync is pushed; then github:pseudofractal/sn-studio.
+    sn-studio = {
+      url = "git+file:///home/pseudofractal/GitHub/sn-studio?ref=feat/live-sync";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     vicinae = {
       url = "github:vicinaehq/vicinae";

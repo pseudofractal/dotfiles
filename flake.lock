@@ -977,6 +977,7 @@
         "papyri": "papyri",
         "rmcl": "rmcl",
         "shiryoku": "shiryoku",
+        "sn-studio": "sn-studio",
         "sops-nix": "sops-nix",
         "system-manager": "system-manager",
         "t3code": "t3code",
@@ -1024,6 +1025,27 @@
         "owner": "pseudofractal",
         "repo": "shiryoku",
         "type": "github"
+      }
+    },
+    "sn-studio": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797072782,
+        "narHash": "sha256-Qq76oLpJsZxcn1I9Bx5Dj/CG1Lu4CoeOKDuMD56f/cA=",
+        "ref": "feat/live-sync",
+        "rev": "a0a675c932b62ef8c16fa71c06b4836427676e7c",
+        "revCount": 20,
+        "type": "git",
+        "url": "file:///home/pseudofractal/GitHub/sn-studio"
+      },
+      "original": {
+        "ref": "feat/live-sync",
+        "type": "git",
+        "url": "file:///home/pseudofractal/GitHub/sn-studio"
       }
     },
     "sops-nix": {
