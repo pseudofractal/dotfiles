@@ -1,0 +1,24 @@
+--- a/lieer/local.py
++++ b/lieer/local.py
+@@ -304,8 +304,11 @@
+             with tempfile.NamedTemporaryFile(
+                 mode="w+", dir=os.path.dirname(self.state_f), delete=False
+             ) as fd:
++                temp_path = fd.name
+                 json.dump(self.json, fd)
+-                os.rename(fd.name, self.state_f)
++                fd.flush()
++                os.fsync(fd.fileno())
++            os.rename(temp_path, self.state_f)
+
+         def set_last_history_id(self, hid):
+             self.last_historyId = hid
+@@ -608,6 +611,8 @@
+         if not self.dry_run:
+             with open(tmp_p, "wb") as fd:
+                 fd.write(msg_str)
++                fd.flush()
++                os.fsync(fd.fileno())
+
+             # Set atime and mtime of the message file to Gmail receive date
+             internalDate = int(m["internalDate"]) / 1000  # ms to s

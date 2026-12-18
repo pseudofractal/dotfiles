@@ -1,0 +1,137 @@
+{
+  "version": 3,
+  "model": "gemini-decision-2",
+  "backend": "google-cloud",
+  "google_cloud": {
+    "project": "email-classification-515815",
+    "location": "global"
+  },
+  "api_version": "v1beta",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/decisions",
+  "thresholds": {
+    "category_probability": 0.85,
+    "flag_probability": 0.7
+  },
+  "flags": {
+    "action": {
+      "type": "noul",
+      "instructions": "Does this email require the recipient to take an action: reply, submit or fill a form, register, RSVP, pay, upload, confirm, or accept an invitation or share?",
+      "criteria": {
+        "true_description": "The email asks the recipient to do something: reply, submit or complete a form, register, RSVP, pay, upload, confirm, accept an invitation or take a similar action.",
+        "false_description": "Informational, notification, newsletter or promotional mail with nothing for the recipient to do."
+      }
+    },
+    "deadline": {
+      "type": "noul",
+      "instructions": "Does this email give a concrete deadline, expiry date or limited-time window by which the recipient must act?",
+      "criteria": {
+        "true_description": "The email states a specific deadline, expiry date, submission date or limited-time window for an action.",
+        "false_description": "No concrete deadline or expiry date is given for the recipient; event dates, publication dates and open-ended notices do not count."
+      }
+    },
+    "urgent": {
+      "type": "noul",
+      "instructions": "Is this email urgent or an emergency requiring immediate attention?",
+      "criteria": {
+        "true_description": "An emergency, safety or security incident, urgent request or immediately time-critical matter, including blood-donation or health emergencies.",
+        "false_description": "Routine, scheduled or non-urgent mail, even if it contains a deadline or asks for an action."
+      }
+    }
+  },
+  "accounts": {
+    "iiser": {
+      "categories": {
+        "career": "Jobs, internships, placements, recruiting, placement-cell opportunities or inquiries, and career-guidance workshops or industry career events.",
+        "scholarships": "Scholarships, fellowships, financial aid and tuition waivers (DAAD, Shreyas, BSERC and similar).",
+        "finance": "Institute fees, invoices, payments, reimbursements, insurance and finance-office correspondence such as Flywire or fee receipts.",
+        "exams": "Exams, midsem and endsem schedules, datesheets, evaluation, grades, results and transcripts.",
+        "courses": "Coursework: NPTEL, enrollment, assignments, lecture notes, course schedules and course material.",
+        "tsukuba": "All University of Tsukuba and RESCEU exchange-program correspondence, including required trainings, visas, registration, courses, Shikano, and administrative notices from exchange offices.",
+        "council": "Student council and institute governance: senate, open house, general body meetings and student representatives.",
+        "rooms": "Hostel rooms: allotment, swaps, partition, shifting, wardens and accommodation matters.",
+        "mess": "Mess committee, mess menus, canteen, food outlets, meal plans and dining services.",
+        "facilities": "Campus facilities and utilities: water tanks, lifts, salon, washing machines, cleaning, electricity, internet, WiFi and maintenance.",
+        "wellbeing": "Health and wellbeing: counselling, medical care, mental health, wellness camps and related support.",
+        "notices": "Official institute circulars and general administrative announcements that do not fit a more specific category (holidays, institute events, official requests, condolences).",
+        "fest": "Festivals and cultural celebrations: Diwali, Holi, Eid, Christmas, Navratri, Lohri, foundation-day celebrations and festive events.",
+        "clubs": "Student clubs and their activities: science, astronomy, drama, music, movies, gaming, quiz, dance and other club announcements.",
+        "seminars": "Academic and research talks, colloquia, seminars, conferences, workshops and lectures (not career-guidance sessions, club activities or social events).",
+        "library": "Library and e-library services: librarian mail, book loans, databases, MyLOFT and electronic resources.",
+        "accounts": "Account and login correspondence: OTPs, verification codes, password resets, registration, activation and service or campus-IT account notifications.",
+        "thesis": "Thesis, dissertation and synopsis matters, including direct supervisor correspondence about the thesis.",
+        "lostfound": "Lost and found, missing items, theft, complaints, RTI, safety notices and CCTV requests.",
+        "faith": "Religious events and observances: havan, puja, aarti, mandir, Chhath and similar.",
+        "debate": "Open letters, statements, demands, condemnations, and discrimination or campus-safety debates and collective responses.",
+        "peers": "Mail from fellow students or shared notes, books and study material from peers.",
+        "faculty": "Direct academic or personal correspondence with IISER faculty or staff that does not fit a specific category such as exams, courses, seminars, research or thesis.",
+        "dev": "Developer and open-source list notifications and code-hosting activity such as GitHub issues, pull requests, invitations, Discourse and FlutterFlow.",
+        "research": "Academic publishing and research collaboration: journals, publishers, peer review invitations, manuscripts, preprints and coauthor correspondence.",
+        "shares": "Shared-document notifications: Google Drive, Docs, Sheets or Slides invitations, comments, access requests and file shares.",
+        "forms": "Surveys, feedback forms, registration forms and data-collection requests.",
+        "bounces": "Mail delivery failures and bounces: Mailer-Daemon, postmaster, undeliverable or delayed-delivery notifications.",
+        "sports": "Sports, games, gym and fitness events, tournaments and recreation."
+      }
+    },
+    "personal": {
+      "categories": {
+        "security": "Account and payment security: OTPs, verification codes, password resets, login and security alerts, suspicious activity, KYC and breach notifications (not routine account-verification-complete notices).",
+        "bank": "Bank and card activity: statements, transaction alerts, repayments, balances, UPI and credit-card mail.",
+        "trips": "Confirmed travel: bookings, tickets, PNRs, itineraries, boarding passes, reservations, visas and check-ins.",
+        "travel": "Travel promotions and marketing from airlines, booking sites and travel services.",
+        "aireads": "AI newsletters, AI blogs and AI community mail.",
+        "learn": "Learning apps and courses: Duolingo, Khan Academy, chess and language platforms, and study services.",
+        "compete": "Competitions and challenges: Kaggle, hackathons, Hacktoberfest, Marimo and contest announcements.",
+        "devreads": "Developer newsletters and reading lists such as dev.to.",
+        "news": "General news and newsletters that are not specifically about AI or development.",
+        "jobs": "Job boards, recruiting and employment opportunities.",
+        "orders": "Purchase and order updates: order confirmations, shipping, delivery and purchase receipts with payment details.",
+        "shopping": "Shopping and marketing promotions from retail and service sites.",
+        "socials": "Social-media notifications and updates from Instagram, X, Reddit, Pinterest, LinkedIn and Snapchat.",
+        "invest": "Investments and credit: brokerage, mutual funds, crypto, credit score and credit reports.",
+        "intl": "Japan and international services: Tsukuba and UTokyo mail, GTN, Rakuten, MoneyForward, Japanese banks and remittance services.",
+        "devtools": "Developer tools and AI product updates, promotions and notifications (not billing or account-administration notices, login or security mail, or code-hosting activity).",
+        "accounts": "Routine service-account notices from platforms such as Google, YouTube, OpenAI, Fiverr and Zulip: verification-complete notices, policy changes, feature updates and account administration (not security alerts).",
+        "admissions": "University admissions and applications: application portals, admission decisions, recommendation letters and application documents.",
+        "subscriptions": "Subscription and membership lifecycle: renewals, trial expiry, plan or price changes and cancellation notices (not individual purchase receipts).",
+        "devactivity": "Code-hosting activity: GitHub, GitLab or Codeberg issues, pull requests, reviews, mentions, repository invitations and collaborator notifications.",
+        "greetings": "Personal greetings and correspondence: birthday or anniversary wishes and personal notes from people or brands.",
+        "docs": "Official personal documents: identity, education, insurance, tax, legal, contracts and certificates, excluding bank statements and purchase receipts.",
+        "health": "Medical and health services: appointments, prescriptions, lab reports, clinics and health-related notices.",
+        "govt": "Government and civic services: passport, visa, Aadhaar, taxes, EPFO and official government correspondence (not login, OTP or other credential notices)."
+      }
+    }
+  },
+  "category_instructions_template": "Does this email fit the {tag} category? {description}",
+  "related_groups": {
+    "newsletters": {
+      "categories": ["news", "aireads", "devreads"],
+      "sum_threshold": 0.85,
+      "member_floor": 0.15,
+      "max_members": 2
+    },
+    "campus_life": {
+      "categories": ["clubs", "fest", "council", "sports"],
+      "sum_threshold": 0.85,
+      "member_floor": 0.15,
+      "max_members": 2
+    },
+    "finance": {
+      "categories": ["bank", "invest", "orders", "subscriptions"],
+      "sum_threshold": 0.85,
+      "member_floor": 0.25,
+      "max_members": 2
+    },
+    "accounts_services": {
+      "categories": ["accounts", "security", "devtools", "socials"],
+      "sum_threshold": 0.85,
+      "member_floor": 0.25,
+      "max_members": 2
+    },
+    "travel_trips": {
+      "categories": ["trips", "travel", "orders"],
+      "sum_threshold": 0.85,
+      "member_floor": 0.25,
+      "max_members": 2
+    }
+  }
+}

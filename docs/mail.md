@@ -7,13 +7,17 @@ Local mail lives under `~/mails/{iiser,personal}`, synced with Gmail through Lie
 Each account has a Lieer timer firing every 5 minutes:
 
 - `lieer-iiser.service` / `lieer-personal.service` (triggered by matching `.timer` units).
-- One run is `gmi pull` (fetch mail and labels), then classifying new mail, then `gmi push` (upload tag changes). The pull runs first so the local repository sees remote changes before it tries to push. If Gmail reports a message changed since the locally recorded history point, Lieer can refuse that message's local update; a later pull may then replace the local tag state with Gmail's state. This can leave an archive or delete action unapplied remotely, or restore a label locally. Check the sync log and Gmail before retrying; do not use `gmi push -f` unless you are prepared to overwrite a concurrent remote label change.
+- One run is: `gmi push` (upload pending local tag edits first, usually a no-op), `gmi pull` (fetch new mail and remote label changes), `lieer-mark-synced <account>` (advance Lieer's `state.lastmod` to the current notmuch revision), `mail-classify --account <account> --apply-tags --quiet` (classify new mail into the JSONL ledger and tag notmuch), then `gmi push` (upload classifier tags and create missing Gmail labels).
+- Lieer's partial pull updates local tags from remote history but does not advance `state.lastmod`; without the reset the next push re-fetches metadata for every pulled message, which is very slow under Gmail rate limits after bulk label/trash changes. Pushing first preserves any local tag edits (for example from aerc), then marking synced after the pull is safe because all local edits are already pushed. If Gmail reports a message changed since the locally recorded history point, Lieer can refuse that message's local update; a later pull may then replace the local tag state with Gmail's state. This can leave an archive or delete action unapplied remotely, or restore a label locally. Check the sync log and Gmail before retrying; do not use `gmi push -f` unless you are prepared to overwrite a concurrent remote label change.
+- After any manual Gmail API bulk change (bulk trash, relabel, etc.), finish with `gmi pull` and then `lieer-mark-synced <account>` (with timers stopped or the account lock held) so the next sync doesn't trigger the slow push-reconcile path.
 
 OAuth authorization is interactive. The client JSON is stored privately at
 `~/.config/lieer/oauth-client.json`; `lieer-auth` uses it instead of Lieer's
-retired built-in OAuth client. Because this app is External and in Testing,
-Google expires its Gmail refresh tokens after seven days. Reauthorize both
-accounts with one command:
+retired built-in OAuth client. The app is External and In production
+(unverified, with GitHub Pages branding), so its Gmail refresh tokens do not
+carry the seven-day Testing expiry; they normally last until Google invalidates
+them (account password change, revoked access, or a Workspace admin restricting
+third-party access). Reauthorize both accounts with one command:
 
 ```bash
 lieer-auth all --force
@@ -24,15 +28,12 @@ callback ports: IISER uses `8080` (falling back to `8090`) and personal Gmail
 uses `8081` (falling back to `8091`). Each Google sign-in URL also includes that
 mailbox's `login_hint`, so Google preselects or prefills the expected email.
 Still verify the account shown by Google before approving access: the hint guides
-account selection but does not lock the sign-in to that account. For a single
-mailbox, use `lieer-auth iiser --force` or
-`lieer-auth personal --force`. The helper keeps the token files private and
-waits for any sync holding that mailbox's lock before reauthorizing it.
-
-A dismissible desktop notification appears at 09:00 once either authorization
-is five days old, then repeats daily until that account is reauthorized. Closing
-the notification dismisses only that day's prompt; a successful forced auth
-resets the reminder for that account.
+account selection but does not lock the sign-in to that account. Google shows
+the "Google hasn't verified this app" warning on the consent screen; continue
+through Advanced to approve access. For a single mailbox, use
+`lieer-auth iiser --force` or `lieer-auth personal --force`. The helper keeps
+the token files private and waits for any sync holding that mailbox's lock
+before reauthorizing it.
 
 `~/mails` is the local Lieer store. There is no second local mail copy configured or
 maintained by this setup. The former mbsync download at `~/Maildir` was discarded on
@@ -42,18 +43,16 @@ deleted from Gmail are no longer available to resync.
 
 ## Classification
 
-Deterministic notmuch rules assign per-account tags (measured at P/R ≥ 0.98 per tag on 1000+1000 mails). Priority order is list order, first match wins. Mail matching nothing stays untagged in the inbox as the triage queue. There is no catch-all tag on purpose.
+Mail is classified with Gemini Decision 2 (`gemini-decision-2`) through the Google Cloud Decisions API (project `email-classification-515815`, ADC/IAM auth, `$0.10/M` input tokens, output always free). The taxonomy and per-account criteria live in `modules/tui/mail-taxonomy.json` (v3): each category is an independent `noul` yes/no question plus the `action`, `deadline` and `urgent` flags. Multiple categories can apply to one email; categories apply when probability >= `category_probability` (0.85) and flags when >= `flag_probability` (0.7). No category above threshold leaves mail untagged in the triage queue.
 
-Personal (17): `security`, `bank`, `trips` (bookings, never-miss) vs `travel` (promos), `aireads`, `learn`, `compete`, `devreads`, `news`, `jobs`, `orders` (trackable) vs `shopping` (promos), `socials`, `invest`, `intl`, `devtools`, `accounts`.
+`mail-classify` writes resumable per-account results to `~/.local/state/lieer/classify/<account>.jsonl` keyed by Gmail message ID; existing entries with the current taxonomy version are skipped. Safety-blocked messages are recorded with `status: blocked` and empty `tags` (two old IISER messages about a 2024 communal mail thread and a 2024 lost-earbuds dispute), so they stay untagged and are not retried. The classifier handles Cloud preview 429 capacity contention with a global cooldown (`--capacity-timeout`, default 1800s), smooth request spacing (default 12 workers, 260 RPM, 800k TPM), and retries; progress prints every 15s. `--limit N`, `--gids ...`, `--dry-run`, and `--validate-config` support testing; `--apply-tags` applies results to notmuch with `id:` queries scoped to the account's cur/new leaf dirs.
 
-IISER (25): `career`, `scholarships`, `finance`, `exams`, `courses`, `tsukuba` (exchange program, all senders), `council` (governance only), `rooms`, `mess`, `facilities`, `wellbeing`, `notices`, `fest`, `clubs`, `seminars`, `library`, `accounts`, `thesis` (thesis keywords, plus supervisor mail only when directly To/Cc; broadcasts to batch lists stay in `faculty`), `urgent`, `lostfound`, `faith`, `debate`, `peers` (student IDs), `faculty` (named senders), `dev`.
+Tags sync both ways with Gmail as labels: all taxonomy categories and flags sync as normal labels; `ai-classified` stays in `ignore_tags` as a legacy local-only marker. The two blocked messages have their old labels cleared during the bulk migration and remain untagged. A bulk Gmail relabel is done once with `mail-relabel` (creates missing labels, clears taxonomy labels in 1k-ID `batchModify` batches, adds desired labels, runs `gmi pull`, and compares notmuch counts).
 
-Tags sync both ways with Gmail as labels (see `ignore_tags` in `modules/tui/aerc.nix` to keep a tag local-only). The old `ml/*` and `ai/*` taxonomies are gone; `ai-classified` stays ignored as a legacy marker.
+Mail gets classified on two paths, both using the same JSONL ledger:
 
-Mail gets classified on two paths:
-
-- Each Lieer run ends with `rule-mail <account>`, tagging fresh (untagged) mail.
-- `email-classify-backfill.service` (every 10 minutes) does the same over the whole archive; cheap enough to run unconditionally.
+- Each Lieer run calls `mail-classify --account <account> --apply-tags --quiet` after `gmi pull` and before `gmi push`, so new mail is classified and its tags pushed to Gmail.
+- `email-classify-backfill.service` (every 10 minutes) does the same over all accounts; cheap enough to run unconditionally.
 
 All gmi access for one account goes through `~/mails/<account>/.gmi.lock` (`flock -n`). If a run finds the lock taken it skips quietly and the next timer tick retries, so timer units never fail into a degraded session. Backfill also skips on battery (`ConditionACPower`) and under 4 GiB free memory.
 
@@ -73,7 +72,7 @@ Two inference servers share port 8013 (never both at once). Classification doesn
 - `email-classifier.service` (CPU, default): 5% CPU cap, lowest scheduling priority. Daytime mode.
 - `email-classifier-gpu.service` (NVIDIA GPU): 200% CPU cap for the feed threads. Night/backlog mode. The display hangs off the integrated GPU so the NVIDIA card idles otherwise; still, switch everything off while gaming (`email-toggle off`), scheduling priority doesn't reach the GPU.
 
-These are llama.cpp inference servers, separate from the deterministic Notmuch query rules above. Notmuch classification searches message headers and text against the fixed rules in `modules/tui/aerc.nix` and assigns tags directly; it does not call either model server. The CPU service runs the model without GPU layers and is capped at 5% CPU. The GPU service puts model layers on the NVIDIA GPU and allows up to 200% CPU for its feed threads. Both expose the same local endpoint on port 8013, so they must not run at the same time. The module currently defines these servers, but the mail classification and backfill scripts do not use them; `email-toggle` starts/stops them alongside mail timers anyway. They are therefore available for ad-hoc inference, not part of mail classification.
+These are llama.cpp inference servers kept for ad-hoc work; mail classification now uses the Gemini Decision 2 Decisions API and does not call either model server. The CPU service runs the model without GPU layers and is capped at 5% CPU. The GPU service puts model layers on the NVIDIA GPU and allows up to 200% CPU for its feed threads. Both expose the same local endpoint on port 8013, so they must not run at the same time. `email-toggle` starts/stops them alongside mail timers anyway.
 
 The CPU server gets `TimeoutStopSec = 5min`: a swapped-out server needs minutes to die, otherwise the stop times out and the unit fails. The CUDA build compiles once against the pinned `nixpkgs-llama` input and routine updates never rebuild it.
 
