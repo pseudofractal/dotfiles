@@ -1035,18 +1035,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1797072782,
-        "narHash": "sha256-Qq76oLpJsZxcn1I9Bx5Dj/CG1Lu4CoeOKDuMD56f/cA=",
-        "ref": "feat/live-sync",
-        "rev": "a0a675c932b62ef8c16fa71c06b4836427676e7c",
-        "revCount": 20,
-        "type": "git",
-        "url": "file:///home/pseudofractal/GitHub/sn-studio"
+        "lastModified": 1797445677,
+        "narHash": "sha256-I5QguJ5LGPyUBDP94oJbFU0Pg6yZgQvKfrscqoTSKLc=",
+        "owner": "pseudofractal",
+        "repo": "sn-studio",
+        "rev": "710411b9d62e1fec8c18df523b6a8d52dffabd88",
+        "type": "github"
       },
       "original": {
+        "owner": "pseudofractal",
         "ref": "feat/live-sync",
-        "type": "git",
-        "url": "file:///home/pseudofractal/GitHub/sn-studio"
+        "repo": "sn-studio",
+        "type": "github"
       }
     },
     "sops-nix": {
