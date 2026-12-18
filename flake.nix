@@ -105,7 +105,7 @@
       url = "github:pseudofractal/shiryoku";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Online feat/live-sync branch; rebuild refreshes this input before switching.
+    # Online feat/live-sync branch.
     sn-studio = {
       url = "github:pseudofractal/sn-studio/feat/live-sync";
       inputs.nixpkgs.follows = "nixpkgs";

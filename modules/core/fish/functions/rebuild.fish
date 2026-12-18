@@ -461,13 +461,6 @@ function __rebuild_home
         __rebuild_warn "warning: a pending NectarLink transaction exists in $state_dir/rollback"
     end
 
-    if test $dry_run -eq 0
-        if not nix flake update sn-studio --flake "$dotfiles_dir" >/dev/null
-            __rebuild_err "Error: could not update the sn-studio input from GitHub"
-            return 1
-        end
-    end
-
     set -l switch_cmd
     if command -q nh
         set switch_cmd nh home switch --configuration pseudofractal
