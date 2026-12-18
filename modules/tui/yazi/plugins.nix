@@ -55,7 +55,6 @@ in {
     office = pkgs.yaziPlugins.office;
     ouch = pkgs.yaziPlugins.ouch;
     piper = pkgs.yaziPlugins.piper;
-    restore = pkgs.yaziPlugins.restore;
     smart-enter = pkgs.yaziPlugins.smart-enter;
     smart-filter = pkgs.yaziPlugins.smart-filter;
     starship = pkgs.yaziPlugins.starship;
