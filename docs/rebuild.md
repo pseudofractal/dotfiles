@@ -21,14 +21,13 @@ Useful flags:
 - `rebuild --ask` (`-a`): show the `dix` package diff and ask before activating (Home Manager).
 - `rebuild --skip-nectarlink`: skip the NectarLink nightly check for fast or offline rebuilds.
 - `rebuild --check-nectarlink`: check for a NectarLink nightly now; otherwise it checks at most every 48 hours.
-- `rebuild --skip-sn-studio`: skip refreshing the `sn-studio` input from GitHub; `--dry` also skips it.
 - `rebuild -- <args...>`: forward extra flags (such as `--show-trace` or `--offline`) to the underlying command.
 - `rebuild --backup` (`-b`): accepted for compatibility and behaves like `rebuild`.
 
 Every normal Home Manager rebuild refreshes the `sn-studio` input from
 `github:pseudofractal/sn-studio/feat/live-sync` before the switch so the desktop
-app is built from the latest commit on that branch. If the update fails (for
-example offline), it warns and builds the locked revision.
+app is built from the latest commit on that branch. A failed refresh aborts the
+rebuild. `--dry` skips the refresh.
 Every normal Home Manager rebuild attempts to pin the `nectarlink` input to the
 newest `v*-nightly.*` release with an APK and checksum before the switch.
 NectarLink is a Nix package, so this has to happen before Home Manager

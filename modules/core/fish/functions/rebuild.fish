@@ -27,7 +27,6 @@ function __rebuild_usage
     echo "  -a, --ask               Show package diff and ask before activating (Home Manager)"
     echo "      --skip-nectarlink   Skip the NectarLink nightly update check"
     echo "      --check-nectarlink  Check for a NectarLink nightly now, not only every 48 hours"
-    echo "      --skip-sn-studio    Skip updating the sn-studio input from GitHub"
     echo "  -b, --backup            Accepted for compatibility (backups are always enabled)"
     echo "  -h, --help              Show this help"
     echo
@@ -402,8 +401,7 @@ function __rebuild_home
     set -l ask $argv[3]
     set -l skip_nectarlink $argv[4]
     set -l check_nectarlink $argv[5]
-    set -l skip_sn_studio $argv[6]
-    set -l extra_args $argv[7..-1]
+    set -l extra_args $argv[6..-1]
 
     set -l state_dir (__nectarlink_state_dir)
     set -l app_link "$state_dir/updater"
@@ -463,9 +461,10 @@ function __rebuild_home
         __rebuild_warn "warning: a pending NectarLink transaction exists in $state_dir/rollback"
     end
 
-    if test $dry_run -eq 0; and test $skip_sn_studio -eq 0
-        if not nix flake update sn-studio --flake "$dotfiles_dir" >/dev/null 2>&1
-            __rebuild_warn "warning: could not update the sn-studio input from GitHub; using the locked revision"
+    if test $dry_run -eq 0
+        if not nix flake update sn-studio --flake "$dotfiles_dir" >/dev/null
+            __rebuild_err "Error: could not update the sn-studio input from GitHub"
+            return 1
         end
     end
 
@@ -601,7 +600,6 @@ function rebuild --description "Rebuild the Home Manager or System Manager confi
         a/ask \
         skip-nectarlink \
         check-nectarlink \
-        skip-sn-studio \
         -- $own_args
     or begin
         __rebuild_usage >&2
@@ -643,10 +641,6 @@ function rebuild --description "Rebuild the Home Manager or System Manager confi
     if set -q _flag_check_nectarlink[1]
         set check_nectarlink 1
     end
-    set -l skip_sn_studio 0
-    if set -q _flag_skip_sn_studio[1]
-        set skip_sn_studio 1
-    end
     if test $skip_nectarlink -eq 1; and test $check_nectarlink -eq 1
         __rebuild_err "Error: --skip-nectarlink and --check-nectarlink contradict each other"
         return 2
@@ -673,9 +667,6 @@ function rebuild --description "Rebuild the Home Manager or System Manager confi
         else if test $check_nectarlink -eq 1
             __rebuild_err "Error: --check-nectarlink is not available on Nix-on-Droid"
             return 2
-        else if test $skip_sn_studio -eq 1
-            __rebuild_err "Error: --skip-sn-studio is not available on Nix-on-Droid"
-            return 2
         end
     else if test $run_system -eq 1
         if test $use_backup -eq 1
@@ -689,9 +680,6 @@ function rebuild --description "Rebuild the Home Manager or System Manager confi
             return 2
         else if test $check_nectarlink -eq 1
             __rebuild_err "Error: --check-nectarlink only applies to Home Manager"
-            return 2
-        else if test $skip_sn_studio -eq 1
-            __rebuild_err "Error: --skip-sn-studio only applies to Home Manager"
             return 2
         end
     end
@@ -721,6 +709,6 @@ function rebuild --description "Rebuild the Home Manager or System Manager confi
     else if test $run_system -eq 1
         __rebuild_system "$dotfiles_dir" $dry_run $extra_args
     else
-        __rebuild_home "$dotfiles_dir" $dry_run $ask $skip_nectarlink $check_nectarlink $skip_sn_studio $extra_args
+        __rebuild_home "$dotfiles_dir" $dry_run $ask $skip_nectarlink $check_nectarlink $extra_args
     end
 end
