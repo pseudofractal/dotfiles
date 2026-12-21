@@ -15,7 +15,9 @@
     content = builtins.toJSON {
       email = config.sops.placeholder.rbw_email;
       lock_timeout = 24 * 60 * 60;
-      pinentry = "${pkgs.pinentry-tty}/bin/pinentry";
+      # Vicinae runs rbw from a systemd service without a TTY; a GUI pinentry
+      # is required for the extension's Unlock action to prompt for the password.
+      pinentry = "${pkgs.pinentry-qt}/bin/pinentry";
     };
   };
 }
