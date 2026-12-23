@@ -1,0 +1,36 @@
+id = "pseudofractal/julia"
+name = "Julia"
+version = "0.1.0"
+plugin_api = 55
+author = "pseudofractal"
+license = "MIT"
+icon = "sparkles"
+description = "A minimal, large-type local Julia assistant for your desktop."
+tags = ["ai", "panel", "widget", "service", "productivity"]
+dependencies = []
+
+[[panel]]
+id = "chat"
+entry = "panel.luau"
+width = "fill"
+height = "fill"
+placement = "floating"
+position = "center"
+keyboard_focus = "on_demand"
+dismiss_on_outside_click = true
+capture_keys = ["ctrl+n", "ctrl+r", "ctrl+i"]
+
+[[widget]]
+id = "orb"
+entry = "widget.luau"
+hover_highlight = false
+[[service]]
+id = "mind"
+entry = "service.luau"
+
+[[setting]]
+key = "endpoint"
+type = "string"
+label_key = "settings.endpoint.label"
+description_key = "settings.endpoint.description"
+default = "http://127.0.0.1:8081"

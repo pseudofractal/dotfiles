@@ -6,6 +6,7 @@ enabled = [
   "h465855hgg/lyrics",
   "kenn/keybind-cheatsheet",
   "thepunkoff/pomodoro",
+  "pseudofractal/julia",
   "vladikchi/nectarlink",
 ]
 
@@ -36,3 +37,6 @@ player_blocklist = ["nectarlink"]
 
 [plugin_settings."kenn/keybind-cheatsheet"]
 compositor = "niri"
+
+[plugin_settings."pseudofractal/julia"]
+endpoint = "http://127.0.0.1:8081"

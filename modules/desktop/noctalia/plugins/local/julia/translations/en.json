@@ -1,0 +1,8 @@
+{
+  "settings": {
+    "endpoint": {
+      "label": "Julia API endpoint",
+      "description": "Base URL of the local assistant-api bridge (default http://127.0.0.1:8081)."
+    }
+  }
+}

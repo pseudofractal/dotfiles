@@ -20,6 +20,7 @@ end = [
   "notifications",
   "network",
   "bluetooth",
+  "julia",
   "cat",
   "volume",
   "battery",
@@ -108,3 +109,6 @@ icon_color = "primary"
 
 [widget.volume]
 color = "secondary"
+
+[widget.julia]
+type = "pseudofractal/julia:orb"
