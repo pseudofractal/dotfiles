@@ -49,6 +49,12 @@ in {
             description = "Local folder/file path to back up";
           };
 
+          preSync = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            description = "Optional command (usually a script path) to prepare the source before syncing";
+          };
+
           drivePath = lib.mkOption {
             type = lib.types.str;
             description = "Path inside base folder on Google Drive";
@@ -87,6 +93,9 @@ in {
             Service = {
               Type = "oneshot";
               ExecStart = lib.hm.strings.escapeSystemdExecArgs (mkRcloneArgs opts);
+            }
+            // lib.optionalAttrs (opts.preSync != null) {
+              ExecStartPre = opts.preSync;
             };
           }
       )
@@ -112,7 +121,14 @@ in {
         name: opts:
           lib.nameValuePair "backup-${name}" {
             body = ''
-              printf '%sStarting backup: %s%s\n' "$(set_color cyan)" ${lib.escapeShellArg name} "$(set_color normal)"
+              ${lib.optionalString (opts.preSync != null) ''
+              printf '%sSnapshotting: %s%s\n' "$(set_color cyan)" ${lib.escapeShellArg name} "$(set_color normal)"
+              ${opts.preSync}
+              or begin
+                printf '%sSnapshot failed: %s%s\n' "$(set_color red)" ${lib.escapeShellArg name} "$(set_color normal)" >&2
+                return 1
+              end
+              ''}printf '%sStarting backup: %s%s\n' "$(set_color cyan)" ${lib.escapeShellArg name} "$(set_color normal)"
               ${lib.escapeShellArgs (mkRcloneArgs opts)}
               or begin
                 printf '%sBackup failed: %s%s\n' "$(set_color red)" ${lib.escapeShellArg name} "$(set_color normal)" >&2

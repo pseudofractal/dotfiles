@@ -7,6 +7,7 @@
     ./fish
     ./fonts.nix
     ./git.nix
+    ./local-assistant.nix
     ./maintenance.nix
     ./nectarlink.nix
     ./secrets.nix
